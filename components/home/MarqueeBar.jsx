@@ -7,18 +7,18 @@ const LINES = [
   "Natural diamonds only",
 ];
 
+/** The store's promises as one still strip; scrolls sideways on small screens instead of looping. */
 export default function MarqueeBar() {
-  const row = [...LINES, ...LINES];
   return (
-    <div className="overflow-hidden border-y border-[#d8ba65]/40 bg-[#381c19] py-3">
-      <div className="animate-marquee flex w-max text-[11px] font-medium uppercase tracking-[0.22em] text-[#e7d49a]">
-        {row.map((line, i) => (
-          <span key={`${line}-${i}`} className="mx-6 flex items-center gap-6">
+    <div className="overflow-x-auto border-y border-[#d8ba65]/40 bg-[#3e1017] py-3 [scrollbar-width:none]">
+      <ul className="mx-auto flex w-max items-center gap-6 px-4 text-xs font-medium text-[#e2c98f]">
+        {LINES.map((line, i) => (
+          <li key={line} className="flex items-center gap-6">
+            {i > 0 && <span className="h-px w-6 bg-[#b08a3e]" aria-hidden />}
             {line}
-            <span className="h-px w-6 bg-[#ba8b30]" aria-hidden />
-          </span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

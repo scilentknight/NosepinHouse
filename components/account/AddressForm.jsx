@@ -1,16 +1,16 @@
 "use client";
 import { useEffect, useMemo, useRef } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { addressSchema } from "@/schemas/checkout";
+import { useForm, useWatch } from "react-hook-form";
+import { formValidationResolver } from "@/lib/validation/rhfResolver";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { useAddressBookTree } from "@/hooks/useAddressBookTree";
-export function AddressForm({ defaultValues, onSubmit, onCancel, submitLabel = "Save Address", isSaving = false, formError, extraFooter, onLocationChange, }) {
+// formId + hideActions let a page submit this form from its own button (e.g. checkout's "Place order").
+export function AddressForm({ defaultValues, onSubmit, onCancel, submitLabel = "Save Address", isSaving = false, formError, extraFooter, onLocationChange, formId, hideActions = false, }) {
     const tree = useAddressBookTree();
-    const { register, handleSubmit, watch, setValue, reset, formState: { errors }, } = useForm({
-        resolver: zodResolver(addressSchema),
+    const { register, handleSubmit, control, setValue, reset, formState: { errors }, } = useForm({
+        resolver: formValidationResolver("address"),
         defaultValues: { addressType: "HOME", ...defaultValues },
     });
     // Cascading selects need their <option>s in the DOM before a native <select>'s
@@ -21,10 +21,11 @@ export function AddressForm({ defaultValues, onSubmit, onCancel, submitLabel = "
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [tree]);
-    const provinceId = watch("provinceId");
-    const districtId = watch("districtId");
-    const municipalityId = watch("municipalityId");
-    const wardNo = watch("wardNo");
+    // useWatch (not watch()) so the React Compiler can optimise this component.
+    const [provinceId, districtId, municipalityId, wardNo] = useWatch({
+        control,
+        name: ["provinceId", "districtId", "municipalityId", "wardNo"],
+    });
     useEffect(() => {
         onLocationChange?.({ provinceId, districtId, municipalityId, wardNo });
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -67,7 +68,7 @@ export function AddressForm({ defaultValues, onSubmit, onCancel, submitLabel = "
     }, [districts, districtId]);
     const selectedMunicipality = municipalities.find((m) => m.id === Number(municipalityId));
     const wardOptions = selectedMunicipality ? Array.from({ length: selectedMunicipality.wardCount }, (_, i) => i + 1) : [];
-    return (<form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    return (<form id={formId} onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Input label="Full Name" error={errors.fullName?.message} {...register("fullName")}/>
       <Input label="Phone" error={errors.phone?.message} {...register("phone")}/>
 
@@ -113,13 +114,13 @@ export function AddressForm({ defaultValues, onSubmit, onCancel, submitLabel = "
 
       {formError && <p className="text-sm text-red-600 sm:col-span-2">{formError}</p>}
 
-      <div className="flex gap-3 sm:col-span-2">
+      {!hideActions && (<div className="flex gap-3 sm:col-span-2">
         <Button type="submit" isLoading={isSaving} className="flex-1">
           {submitLabel}
         </Button>
         {onCancel && (<Button type="button" variant="outline" onClick={onCancel}>
             Cancel
           </Button>)}
-      </div>
+      </div>)}
     </form>);
 }

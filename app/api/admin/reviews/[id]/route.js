@@ -1,9 +1,13 @@
 import { reviewController } from "@/modules/review";
+import { audited } from "@/lib/audit";
 
-export async function PATCH(request, context) {
+async function handlePATCH(request, context) {
   return reviewController.updateReviewStatus(request, context);
 }
 
-export async function DELETE(request, context) {
+async function handleDELETE(request, context) {
   return reviewController.deleteReview(request, context);
 }
+
+export const PATCH = audited(handlePATCH);
+export const DELETE = audited(handleDELETE);

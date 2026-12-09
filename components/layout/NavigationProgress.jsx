@@ -6,6 +6,16 @@ export function NavigationProgress() {
     const [loading, setLoading] = useState(false);
     const [progress, setProgress] = useState(0);
     const timerRef = useRef(null);
+    const resetRef = useRef(null);
+    // A new pathname means the navigation finished: jump to 100% (state adjusted during render
+    // rather than in an effect, as React recommends).
+    const [seenPathname, setSeenPathname] = useState(pathname);
+    if (seenPathname !== pathname) {
+        setSeenPathname(pathname);
+        if (loading) {
+            setProgress(100);
+        }
+    }
     useEffect(() => {
         const handleClick = (event) => {
             const target = event.target;
@@ -30,9 +40,13 @@ export function NavigationProgress() {
             if (href === window.location.pathname) {
                 return;
             }
-            // Clear existing timer
+            // Clear existing timers (including a pending reset from the previous navigation)
             if (timerRef.current) {
                 clearInterval(timerRef.current);
+            }
+            if (resetRef.current) {
+                clearTimeout(resetRef.current);
+                resetRef.current = null;
             }
             setLoading(true);
             setProgress(5);
@@ -69,25 +83,24 @@ export function NavigationProgress() {
             }
         };
     }, []);
-    // Navigation completed
+    // Navigation completed: stop the creep, fade out, then reset.
+    const finished = loading && progress === 100;
     useEffect(() => {
-        if (!loading)
+        if (!finished)
             return;
         if (timerRef.current) {
             clearInterval(timerRef.current);
             timerRef.current = null;
         }
-        // Smoothly finish to 100%
-        setProgress(100);
         const timer = setTimeout(() => {
             setLoading(false);
-            // Reset after fade-out
-            setTimeout(() => {
+            resetRef.current = setTimeout(() => {
+                resetRef.current = null;
                 setProgress(0);
             }, 2000);
         }, 500);
         return () => clearTimeout(timer);
-    }, [pathname]);
+    }, [finished]);
     return (<div className={`fixed left-0 top-0 z-[9999] h-[3px] transition-opacity duration-300 ${loading ? "opacity-100" : "opacity-0"}`} style={{
             width: `${progress}%`,
             backgroundColor: "#ef4444",

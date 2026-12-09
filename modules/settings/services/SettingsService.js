@@ -60,7 +60,7 @@ export default class SettingsService {
   async createShippingZone(data) {
     const existing = await this.settingsRepository.findShippingZoneByCountry(data.country);
     if (existing) {
-      throw new AppError(409, `A shipping zone for ${data.country} already exists`);
+      throw new AppError(`A shipping zone for ${data.country} already exists`, 409);
     }
     const zone = await this.settingsRepository.createShippingZone(data);
     return serializeZone(zone);
@@ -68,10 +68,10 @@ export default class SettingsService {
 
   async updateShippingZone(id, data) {
     const existing = await this.settingsRepository.findShippingZoneById(id);
-    if (!existing) throw new AppError(404, "Shipping zone not found");
+    if (!existing) throw new AppError("Shipping zone not found", 404);
     const countryTaken = await this.settingsRepository.findShippingZoneByCountryExcluding(data.country, id);
     if (countryTaken) {
-      throw new AppError(409, `A shipping zone for ${data.country} already exists`);
+      throw new AppError(`A shipping zone for ${data.country} already exists`, 409);
     }
     const zone = await this.settingsRepository.updateShippingZone(id, data);
     return serializeZone(zone);
@@ -79,7 +79,7 @@ export default class SettingsService {
 
   async deleteShippingZone(id) {
     const existing = await this.settingsRepository.findShippingZoneById(id);
-    if (!existing) throw new AppError(404, "Shipping zone not found");
+    if (!existing) throw new AppError("Shipping zone not found", 404);
     await this.settingsRepository.deleteShippingZone(id);
   }
 
@@ -92,11 +92,11 @@ export default class SettingsService {
   async createMunicipalityRate(data) {
     const municipality = await this.settingsRepository.findAddressBookEntry(data.municipalityId);
     if (!municipality || municipality.level !== "MUNICIPALITY") {
-      throw new AppError(400, "Invalid municipality");
+      throw new AppError("Invalid municipality", 400);
     }
     const existing = await this.settingsRepository.findMunicipalityRateByMunicipality(data.municipalityId);
     if (existing) {
-      throw new AppError(409, `A shipping rate for ${municipality.name} already exists`);
+      throw new AppError(`A shipping rate for ${municipality.name} already exists`, 409);
     }
     const rate = await this.settingsRepository.createMunicipalityRate(data);
     return serializeMunicipalityRate(rate);
@@ -104,14 +104,14 @@ export default class SettingsService {
 
   async updateMunicipalityRate(id, data) {
     const existing = await this.settingsRepository.findMunicipalityRateById(id);
-    if (!existing) throw new AppError(404, "Shipping rate not found");
+    if (!existing) throw new AppError("Shipping rate not found", 404);
     const municipality = await this.settingsRepository.findAddressBookEntry(data.municipalityId);
     if (!municipality || municipality.level !== "MUNICIPALITY") {
-      throw new AppError(400, "Invalid municipality");
+      throw new AppError("Invalid municipality", 400);
     }
     const taken = await this.settingsRepository.findMunicipalityRateByMunicipalityExcluding(data.municipalityId, id);
     if (taken) {
-      throw new AppError(409, `A shipping rate for ${municipality.name} already exists`);
+      throw new AppError(`A shipping rate for ${municipality.name} already exists`, 409);
     }
     const rate = await this.settingsRepository.updateMunicipalityRate(id, data);
     return serializeMunicipalityRate(rate);
@@ -119,7 +119,7 @@ export default class SettingsService {
 
   async deleteMunicipalityRate(id) {
     const existing = await this.settingsRepository.findMunicipalityRateById(id);
-    if (!existing) throw new AppError(404, "Shipping rate not found");
+    if (!existing) throw new AppError("Shipping rate not found", 404);
     await this.settingsRepository.deleteMunicipalityRate(id);
   }
 
@@ -132,7 +132,7 @@ export default class SettingsService {
   async createTaxRate(data) {
     const existing = await this.settingsRepository.findTaxRateByCountry(data.country);
     if (existing) {
-      throw new AppError(409, `A tax rate for ${data.country} already exists`);
+      throw new AppError(`A tax rate for ${data.country} already exists`, 409);
     }
     const rate = await this.settingsRepository.createTaxRate(data);
     return serializeTaxRate(rate);
@@ -140,10 +140,10 @@ export default class SettingsService {
 
   async updateTaxRate(id, data) {
     const existing = await this.settingsRepository.findTaxRateById(id);
-    if (!existing) throw new AppError(404, "Tax rate not found");
+    if (!existing) throw new AppError("Tax rate not found", 404);
     const countryTaken = await this.settingsRepository.findTaxRateByCountryExcluding(data.country, id);
     if (countryTaken) {
-      throw new AppError(409, `A tax rate for ${data.country} already exists`);
+      throw new AppError(`A tax rate for ${data.country} already exists`, 409);
     }
     const rate = await this.settingsRepository.updateTaxRate(id, data);
     return serializeTaxRate(rate);
@@ -151,15 +151,15 @@ export default class SettingsService {
 
   async toggleTaxRateActive(id, active) {
     const existing = await this.settingsRepository.findTaxRateById(id);
-    if (!existing) throw new AppError(404, "Tax rate not found");
-    if (typeof active !== "boolean") throw new AppError(400, "Invalid request");
+    if (!existing) throw new AppError("Tax rate not found", 404);
+    if (typeof active !== "boolean") throw new AppError("Invalid request", 400);
     const rate = await this.settingsRepository.updateTaxRate(id, { active });
     return serializeTaxRate(rate);
   }
 
   async deleteTaxRate(id) {
     const existing = await this.settingsRepository.findTaxRateById(id);
-    if (!existing) throw new AppError(404, "Tax rate not found");
+    if (!existing) throw new AppError("Tax rate not found", 404);
     await this.settingsRepository.deleteTaxRate(id);
   }
 

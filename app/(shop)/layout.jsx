@@ -3,6 +3,7 @@ import { WishlistProvider } from "@/context/WishlistContext";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import FloatingIcon from "@/components/layout/FloatingIcon";
+import { CartDrawer } from "@/components/cart/CartDrawer";
 export default function ShopLayout({ children }) {
   return (
     <CartProvider>
@@ -13,6 +14,7 @@ export default function ShopLayout({ children }) {
           <Footer />
         </div>
         <FloatingIcon />
+        <CartDrawer />
       </WishlistProvider>
     </CartProvider>
   );

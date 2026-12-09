@@ -80,11 +80,11 @@ export default function CouponsPage() {
     return (<div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Coupons</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Coupons</h1>
           <p className="mt-1 text-sm text-gray-500">Manage discount coupons used at checkout.</p>
         </div>
         <Link href="/admin/coupons/new">
-          <Button variant="admin" size="sm">New Coupon</Button>
+          <Button variant="admin" size="sm">New coupon</Button>
         </Link>
       </div>
 
@@ -101,11 +101,11 @@ export default function CouponsPage() {
         {isLoading ? (<p className="p-8 text-center text-sm text-gray-500">Loading...</p>) : rows.length === 0 ? (<p className="p-8 text-center text-sm text-gray-500">No coupons found.</p>) : (<>
             <div className="hidden md:block">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                <thead className="border-b border-gray-100 bg-gray-50 text-xs text-gray-500">
                   <tr>
                     <th className="px-4 py-3">Code</th>
                     <th className="px-4 py-3">Discount</th>
-                    <th className="px-4 py-3">Min Order</th>
+                    <th className="px-4 py-3">Min order</th>
                     <th className="px-4 py-3">Expires</th>
                     <th className="px-4 py-3">Active</th>
                     <th className="px-4 py-3"></th>

@@ -7,19 +7,19 @@ const TRUST_ITEMS = [
 
 export default function WhyNosepin() {
   return (
-    <section className="w-full bg-[#381c19] py-14 text-[#fbf6ee] sm:py-20">
+    <section className="w-full bg-[#3e1017] py-8 text-[#fbf6ee] sm:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#e7d49a]">
-          How we sell
+        <p className="text-[11px] font-medium text-[#e2c98f]">
+          Why NOSEPIN
         </p>
         <h2 className="mt-2 max-w-xl font-serif text-3xl sm:text-4xl">
-          A jeweller in Kathmandu, not a catalogue with a checkout.
+          Why shop with us
         </h2>
-        <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST_ITEMS.map((item) => (
-            <div key={item.title} className="border-t border-[#ba8b30]/40 pt-4">
-              <h3 className="font-serif text-lg text-[#e7d49a]">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#eadbd6]">{item.text}</p>
+            <div key={item.title} className="border-t border-[#b08a3e]/40 pt-4">
+              <h3 className="font-serif text-lg text-[#e2c98f]">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#f3dcdf]">{item.text}</p>
             </div>
           ))}
         </div>

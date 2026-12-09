@@ -93,7 +93,7 @@ export function ImageUpload({ label, value, onChange, folder, className = "", si
       {label && (<span className="text-sm font-medium text-gray-700">{label}</span>)}
 
       {value ? (<div className={`relative flex items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50 ${boxSize}`}>
-          <Image src={value} alt="" fill sizes={size === "sm" ? "36px" : "144px"} unoptimized={value.includes("/uploads/")} className={fit === "contain" ? "object-contain p-1.5" : "object-cover"}/>
+          <Image src={value} alt="" fill sizes={size === "sm" ? "36px" : "144px"} className={fit === "contain" ? "object-contain p-1.5" : "object-cover"}/>
           <button type="button" onClick={() => onChange(null)} className={`absolute right-0.5 top-0.5 flex items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80 ${removeBtnSize}`} aria-label="Remove image">
             <svg viewBox="0 0 24 24" className={removeIconSize} fill="none" stroke="currentColor" strokeWidth={2.5}>
               <path d="M6 6l12 12M18 6L6 18"/>

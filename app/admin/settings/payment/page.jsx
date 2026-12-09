@@ -79,14 +79,14 @@ export default function PaymentSettingsPage() {
     if (isLoading)
         return <p className="text-sm text-gray-500">Loading...</p>;
     return (<div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">Payment Settings</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Payment settings</h1>
       <p className="mt-1 text-sm text-gray-500">
         Control which payment methods customers can use at checkout. Leave eSewa credentials blank to use the sandbox defaults.
       </p>
 
       <form onSubmit={handleSave} className="mt-6 flex flex-col gap-6">
         <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Cash on Delivery</h2>
+          <h2 className="text-xs font-semibold text-slate-500">Cash on Delivery</h2>
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={values.codEnabled} onChange={(e) => set("codEnabled", e.target.checked)} className="h-4 w-4 rounded border-gray-300"/>
             Enable Cash on Delivery
@@ -99,10 +99,12 @@ export default function PaymentSettingsPage() {
 
         <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
           <div className="flex items-center gap-2">
-            {values.esewaLogo ? (<img src={values.esewaLogo} alt="eSewa" className="h-7 w-auto max-w-[72px] shrink-0 rounded object-contain"/>) : (<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#60BB46] text-xs font-bold text-white">
+            {values.esewaLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element -- small admin preview of an uploaded logo with unknown aspect ratio
+              <img src={values.esewaLogo} alt="eSewa" className="h-7 w-auto max-w-[72px] shrink-0 rounded object-contain"/>) : (<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#60BB46] text-xs font-semibold text-white">
                 e
               </span>)}
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">eSewa</h2>
+            <h2 className="text-xs font-semibold text-slate-500">eSewa</h2>
           </div>
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={values.esewaEnabled} onChange={(e) => set("esewaEnabled", e.target.checked)} className="h-4 w-4 rounded border-gray-300"/>

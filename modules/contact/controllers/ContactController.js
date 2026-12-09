@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import AppError from "@/core/errors/AppError";
+import { handleApiError } from "@/lib/api";
+import { rateLimiter, RATE_LIMITS, clientIp } from "@/lib/security/RateLimiter";
+import { requireAdmin } from "@/lib/session";
 
 export default class ContactController {
   constructor(contactService) {
@@ -8,6 +10,8 @@ export default class ContactController {
 
   async getMessages(request) {
     try {
+      // Inquiries hold customers' names, emails and phone numbers: admin only.
+      await requireAdmin();
       const { searchParams } = new URL(request.url);
       const result = await this.contactService.getMessages(searchParams);
       return NextResponse.json({
@@ -16,15 +20,7 @@ export default class ContactController {
         pagination: result.pagination,
       });
     } catch (error) {
-      const status = error instanceof AppError ? error.statusCode : 500;
-      return NextResponse.json(
-        {
-          success: false,
-          message: error.message || "Unable to retrieve contact messages.",
-          error: error.message || "Unable to retrieve contact messages.",
-        },
-        { status }
-      );
+      return handleApiError(error);
     }
   }
 
@@ -43,6 +39,7 @@ export default class ContactController {
       }
 
       const body = await request.json();
+      await rateLimiter.enforce(`contact:${clientIp(request)}`, RATE_LIMITS.contact, "Too many messages sent.");
       const message = await this.contactService.createMessage(body);
       return NextResponse.json(
         {
@@ -63,22 +60,13 @@ export default class ContactController {
           { status: 400 }
         );
       }
-      const status = error instanceof AppError ? error.statusCode : 500;
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            error.message || "Unable to send your message right now. Please try again later.",
-          error:
-            error.message || "Unable to send your message right now. Please try again later.",
-        },
-        { status }
-      );
+      return handleApiError(error);
     }
   }
 
   async getMessageById(request, { params }) {
     try {
+      await requireAdmin();
       const resolvedParams = await params;
       const id = resolvedParams.id;
       const inquiry = await this.contactService.getMessageById(id);
@@ -87,20 +75,13 @@ export default class ContactController {
         data: inquiry,
       });
     } catch (error) {
-      const status = error instanceof AppError ? error.statusCode : 500;
-      return NextResponse.json(
-        {
-          success: false,
-          message: error.message || "Failed to retrieve inquiry.",
-          error: error.message || "Failed to retrieve inquiry.",
-        },
-        { status }
-      );
+      return handleApiError(error);
     }
   }
 
   async updateStatus(request, { params }) {
     try {
+      await requireAdmin();
       const resolvedParams = await params;
       const id = resolvedParams.id;
       const body = await request.json();
@@ -111,20 +92,13 @@ export default class ContactController {
         data: updated,
       });
     } catch (error) {
-      const status = error instanceof AppError ? error.statusCode : 500;
-      return NextResponse.json(
-        {
-          success: false,
-          message: error.message || "Failed to update inquiry status.",
-          error: error.message || "Failed to update inquiry status.",
-        },
-        { status }
-      );
+      return handleApiError(error);
     }
   }
 
   async deleteMessage(request, { params }) {
     try {
+      await requireAdmin();
       const resolvedParams = await params;
       const id = resolvedParams.id;
       await this.contactService.deleteMessage(id);
@@ -133,15 +107,7 @@ export default class ContactController {
         message: "Inquiry deleted successfully.",
       });
     } catch (error) {
-      const status = error instanceof AppError ? error.statusCode : 500;
-      return NextResponse.json(
-        {
-          success: false,
-          message: error.message || "Failed to delete inquiry.",
-          error: error.message || "Failed to delete inquiry.",
-        },
-        { status }
-      );
+      return handleApiError(error);
     }
   }
 }

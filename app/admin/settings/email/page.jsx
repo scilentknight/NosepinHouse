@@ -93,8 +93,8 @@ export default function EmailSettingsPage() {
     if (isLoading)
         return <p className="text-sm text-gray-500">Loading...</p>;
     return (<div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-        Email Settings
+      <h1 className="text-2xl font-semibold text-gray-900">
+        Email settings
       </h1>
       <p className="mt-1 text-sm text-gray-500">
         Configure the SMTP server used to send transactional email.
@@ -135,7 +135,7 @@ export default function EmailSettingsPage() {
       </form>
 
       <div className="mt-6 flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="text-xs font-semibold text-slate-500">
           Send a test email
         </h2>
         <div className="flex gap-2">

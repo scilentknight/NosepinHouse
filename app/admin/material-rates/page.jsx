@@ -4,8 +4,8 @@ export default function MaterialRatesPage() {
     return (<div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-            Material Rates
+          <h1 className="text-2xl font-semibold text-gray-900">
+            Material rates
           </h1>
           <p className="mt-1 text-sm text-gray-500">
             Manage daily material base rates and automatically derived purity

@@ -25,7 +25,7 @@ dist/
 # Environment Variables
 # =========================================================
 .env
-.env.example
+!.env.example
 .env.production
 
 

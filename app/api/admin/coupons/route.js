@@ -1,9 +1,12 @@
 import { couponController } from "@/modules/coupon";
+import { audited } from "@/lib/audit";
 
 export async function GET(request) {
   return couponController.getAdminCoupons(request);
 }
 
-export async function POST(request) {
+async function handlePOST(request) {
   return couponController.createCoupon(request);
 }
+
+export const POST = audited(handlePOST);

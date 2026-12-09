@@ -1,4 +1,5 @@
 "use client";
+import { Check } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -8,7 +9,7 @@ import { WishlistButton } from "@/components/product/WishlistButton";
 import { formatPrice } from "@/lib/format";
 import { useToast } from "@/context/ToastContext";
 export function ProductPurchasePanel({ productId, basePrice, baseCompareAtPrice, baseStock, minimumOrderQuantity, maximumOrderQuantity, stockStatus, forCustomer, customerDiscountPercent, hasDiscount, discountType, discountValue, discountPercent, pricingStrategy, variantGroups, variants, initialSelected, }) {
-    const { addItem } = useCart();
+    const { addItem, openCart, selectOnly } = useCart();
     const showToast = useToast();
     const { status } = useSession();
     const router = useRouter();
@@ -150,8 +151,8 @@ export function ProductPurchasePanel({ productId, basePrice, baseCompareAtPrice,
             return false;
         }
         try {
-            await addItem(String(productId), quantity, matchedVariant?.id ?? null);
-            after();
+            const nextLines = await addItem(String(productId), quantity, matchedVariant?.id ?? null);
+            after(nextLines ?? []);
             return true;
         }
         catch (err) {
@@ -182,6 +183,7 @@ export function ProductPurchasePanel({ productId, basePrice, baseCompareAtPrice,
         const success = await handleAction(() => {
             setAdded(true);
             setTimeout(() => setAdded(false), 2000);
+            openCart();
         });
         setIsAdding(false);
         if (!success) {
@@ -198,7 +200,11 @@ export function ProductPurchasePanel({ productId, basePrice, baseCompareAtPrice,
         }
         setIsBuyingNow(true);
         setError(null);
-        const success = await handleAction(() => router.push("/cart"));
+        // Buy now orders just this piece: tick only it and go straight to checkout.
+        const success = await handleAction((nextLines) => {
+            selectOnly(String(productId), matchedVariant?.id ?? null, nextLines);
+            router.push("/checkout");
+        });
         if (!success) {
             setIsBuyingNow(false);
         }
@@ -209,7 +215,7 @@ export function ProductPurchasePanel({ productId, basePrice, baseCompareAtPrice,
         ====================================================== */}
 
       <div className="flex flex-wrap items-baseline gap-3">
-        <span className="text-3xl font-bold text-primary-700">
+        <span className="text-3xl font-semibold text-primary-700">
           {formatPrice(effectivePrice)}
         </span>
 
@@ -217,7 +223,7 @@ export function ProductPurchasePanel({ productId, basePrice, baseCompareAtPrice,
             <span className="text-sm sm:text-base text-gray-400 line-through font-normal">
               {formatPrice(effectiveCompareAtPrice)}
             </span>
-            <span className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-600">
+            <span className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-600">
               {discountPercent ??
                 (discountType === "PERCENTAGE" && discountValue
                     ? Number(discountValue)
@@ -255,7 +261,7 @@ export function ProductPurchasePanel({ productId, basePrice, baseCompareAtPrice,
 
       {hasVariants && (<div className="mt-5 flex flex-col gap-4">
           {variantGroups.map((group) => (<div key={group.id}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <p className="text-xs font-semibold text-gray-500">
                 {group.name}
 
                 {selected[group.id] !== undefined && (<span className="ml-1.5 font-normal normal-case text-gray-400">
@@ -352,7 +358,7 @@ export function ProductPurchasePanel({ productId, basePrice, baseCompareAtPrice,
             <Button variant="outline" size="lg" className="flex-1" disabled={outOfStock ||
             quantityBelowMinimum ||
             (hasVariants && !isComplete)} isLoading={isAdding} onClick={handleAdd}>
-              {added ? "Added ✓" : "Add to Cart"}
+              {added ? (<span className="inline-flex items-center gap-2"><Check className="h-4 w-4" aria-hidden/>Added</span>) : "Add to cart"}
             </Button>
 
             <Button variant="primary" size="lg" className="flex-1" disabled={outOfStock ||

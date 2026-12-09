@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { ok, handleApiError } from "@/lib/api";
+import { ok, handleApiError, publicCache } from "@/lib/api";
 import { requireAdmin } from "@/lib/session";
+import { toPublicProduct, toPublicProductSummary } from "../presenters/publicProduct";
 
 export default class ProductController {
   constructor(productService) {
@@ -26,17 +27,19 @@ export default class ProductController {
         }
 
         const data = await this.productService.getProductsByIds(idList);
-        return ok(data);
+        return publicCache(ok(data.map(toPublicProduct)));
       }
 
       const result = await this.productService.getStorefrontProducts(searchParams);
 
-      return NextResponse.json({
-        success: true,
-        message: "Products retrieved successfully",
-        data: result.data,
-        pagination: result.pagination,
-      });
+      return publicCache(
+        NextResponse.json({
+          success: true,
+          message: "Products retrieved successfully",
+          data: result.data.map(toPublicProductSummary),
+          pagination: result.pagination,
+        }),
+      );
     } catch (error) {
       return handleApiError(error);
     }
@@ -50,7 +53,7 @@ export default class ProductController {
       const resolvedParams = await params;
       const { slug } = resolvedParams;
       const data = await this.productService.getStorefrontProductBySlug(slug);
-      return ok(data);
+      return publicCache(ok(toPublicProduct(data)));
     } catch (error) {
       return handleApiError(error);
     }

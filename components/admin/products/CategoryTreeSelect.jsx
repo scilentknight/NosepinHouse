@@ -5,22 +5,13 @@ export function CategoryTreeSelect({ categories, value, onChange, loading = fals
     const [open, setOpen] = useState(false);
     const [expandedIds, setExpandedIds] = useState(new Set());
     const containerRef = useRef(null);
-    /*
-     * Expand all categories initially.
-     */
-    useEffect(() => {
-        const ids = new Set();
-        function collect(items) {
-            items.forEach((item) => {
-                if (item.children?.length) {
-                    ids.add(item.id);
-                    collect(item.children);
-                }
-            });
-        }
-        collect(categories);
+    // Collapse everything whenever a new category tree arrives (state adjusted during render,
+    // which React prefers over an effect that immediately sets state again).
+    const [treeSource, setTreeSource] = useState(categories);
+    if (treeSource !== categories) {
+        setTreeSource(categories);
         setExpandedIds(new Set());
-    }, [categories]);
+    }
     /*
      * Close dropdown when clicking outside.
      */

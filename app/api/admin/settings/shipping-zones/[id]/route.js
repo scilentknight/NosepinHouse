@@ -1,11 +1,15 @@
 import { settingsController } from "@/modules/settings";
+import { audited } from "@/lib/audit";
 
-export async function PUT(request, { params }) {
+async function handlePUT(request, { params }) {
   const { id: rawId } = await params;
   return settingsController.updateShippingZone(request, Number(rawId));
 }
 
-export async function DELETE(_request, { params }) {
+async function handleDELETE(_request, { params }) {
   const { id: rawId } = await params;
   return settingsController.deleteShippingZone(Number(rawId));
 }
+
+export const PUT = audited(handlePUT);
+export const DELETE = audited(handleDELETE);

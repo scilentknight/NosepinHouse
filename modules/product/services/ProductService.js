@@ -6,6 +6,7 @@ import { calculateProductPrice } from "@/lib/jewellery/calculate-product-price";
 import { calculateManualSellingPrice } from "@/lib/jewellery/manual-pricing";
 import { variantLabel } from "@/lib/checkoutCore";
 import { prisma } from "@/lib/prisma";
+import ValidationError from "@/lib/validation/ValidationError";
 
 function decimalToNumber(value) {
   if (value === null || value === undefined) return null;
@@ -190,14 +191,14 @@ export default class ProductService {
     const brand = searchParams.get("brand");
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
-    const status = searchParams.get("status") || "PUBLISHED";
     const sort = searchParams.get("sort") ?? "featured";
     const page = Math.max(1, Number(searchParams.get("page") ?? 1));
     const requestedPageSize = Number(searchParams.get("pageSize") ?? 12);
     const pageSize = Math.min(48, Math.max(1, requestedPageSize));
 
+    // The storefront only ever lists published products (status is not client-controllable).
     const where = {
-      status,
+      status: "PUBLISHED",
       deletedAt: null,
       ...(search
         ? {
@@ -603,7 +604,7 @@ export default class ProductService {
   async createProduct(body) {
     const parsed = productSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -626,7 +627,7 @@ export default class ProductService {
       const calc = calculateManualSellingPrice(grossPrice, discountPercent);
       finalPrice = calc.sellingPrice;
       finalCompareAtPrice = calc.grossPrice;
-      finalCostPrice = calc.grossPrice;
+      finalCostPrice = data.costPrice ?? null; // cost is what the shop paid, not the pre-discount price
       finalDiscountPercent = discountPercent;
       finalDiscountType = "PERCENTAGE";
       finalDiscountValue = discountPercent;
@@ -780,7 +781,7 @@ export default class ProductService {
 
     const parsed = productSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -807,7 +808,7 @@ export default class ProductService {
       const calc = calculateManualSellingPrice(grossPrice, discountPercent);
       finalPrice = calc.sellingPrice;
       finalCompareAtPrice = calc.grossPrice;
-      finalCostPrice = calc.grossPrice;
+      finalCostPrice = data.costPrice ?? null; // cost is what the shop paid, not the pre-discount price
       finalDiscountPercent = discountPercent;
       finalDiscountType = "PERCENTAGE";
       finalDiscountValue = discountPercent;
@@ -1011,7 +1012,7 @@ export default class ProductService {
   async handleBulkAction(body) {
     const parsed = productBulkActionSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const { ids, action } = parsed.data;

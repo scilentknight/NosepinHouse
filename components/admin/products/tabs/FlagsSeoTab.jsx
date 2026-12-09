@@ -22,7 +22,7 @@ export function FlagsSeoTab({ values, set }) {
     }
     return (<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="text-xs font-semibold text-slate-500">
           Flags
         </h2>
         <div className="grid grid-cols-2 gap-2">
@@ -81,7 +81,7 @@ export function FlagsSeoTab({ values, set }) {
       </div>
 
       <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="text-xs font-semibold text-slate-500">
           SEO
         </h2>
         <Input label="Meta title" value={values.metaTitle} onChange={(e) => set("metaTitle", e.target.value)}/>

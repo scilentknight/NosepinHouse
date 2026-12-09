@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Gem, Heart, Sparkles, ShieldCheck, ArrowRight } from "lucide-react";
+import { Gem, Heart, SearchCheck, ShieldCheck, ArrowRight } from "lucide-react";
 
 export default function AboutPage() {
   return (
@@ -20,14 +20,14 @@ export default function AboutPage() {
 
         <div className="relative mx-auto flex min-h-[620px] max-w-7xl items-center px-6 py-20 sm:px-8 lg:min-h-[700px] lg:px-12">
           <div className="max-w-2xl text-white">
-            <p className="mb-5 text-sm font-medium uppercase tracking-[0.35em] text-secondary-300">
-              The Story Behind NOSEPINHOUSE
+            <p className="mb-5 text-sm font-medium text-secondary-300">
+              The story behind NOSEPINHOUSE
             </p>
 
             <h1 className="font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
               Jewellery that tells
-              <span className="block italic text-secondary-300">
-                your story.
+              <span className="block text-secondary-300">
+                your story
               </span>
             </h1>
 
@@ -55,15 +55,15 @@ export default function AboutPage() {
       </section>
 
       {/* Intro */}
-      <section className="bg-background py-20 sm:py-28">
+      <section className="bg-background py-12 sm:py-16">
         <div className="mx-auto max-w-4xl px-6 text-center sm:px-8">
-          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-secondary-600">
+          <p className="mb-4 text-xs font-semibold text-secondary-600">
             About NOSEPINHOUSE
           </p>
 
           <h2 className="font-serif text-4xl leading-tight text-primary-800 sm:text-5xl">
             Where elegance meets
-            <span className="italic text-secondary-600"> individuality.</span>
+            <span className=" text-secondary-600"> individuality</span>
           </h2>
 
           <div className="mx-auto mt-7 max-w-3xl space-y-5 text-base leading-8 text-primary-700/75 sm:text-lg">
@@ -87,7 +87,7 @@ export default function AboutPage() {
       </section>
 
       {/* Image + Story */}
-      <section className="bg-primary-50/60 py-20 sm:py-28">
+      <section className="bg-primary-50/60 py-12 sm:py-16">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:px-12">
           {/* Image */}
           <div className="relative">
@@ -115,14 +115,14 @@ export default function AboutPage() {
 
           {/* Content */}
           <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-secondary-600">
-              Our Philosophy
+            <p className="mb-4 text-xs font-semibold text-secondary-600">
+              Our philosophy
             </p>
 
             <h2 className="font-serif text-4xl leading-tight text-primary-800 sm:text-5xl">
               Beauty is in the
-              <span className="block italic text-secondary-600">
-                little details.
+              <span className="block text-secondary-600">
+                little details
               </span>
             </h2>
 
@@ -137,14 +137,14 @@ export default function AboutPage() {
               <p>
                 Whether it becomes part of your everyday style or accompanies
                 you on an unforgettable occasion, we want every NOSEPINHOUSE
-                piece to become part of your story.
+                piece to become part of your story
               </p>
             </div>
 
             <div className="mt-8 flex items-center gap-4">
               <div className="h-px w-12 bg-secondary-500" />
-              <span className="font-serif text-lg italic text-primary-700">
-                Made to be remembered.
+              <span className="font-serif text-lg text-primary-700">
+                Made to be remembered
               </span>
             </div>
           </div>
@@ -152,11 +152,11 @@ export default function AboutPage() {
       </section>
 
       {/* Values */}
-      <section className="bg-background py-20 sm:py-28">
+      <section className="bg-background py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-secondary-600">
-              What We Believe
+            <p className="mb-4 text-xs font-semibold text-secondary-600">
+              What we believe
             </p>
 
             <h2 className="font-serif text-4xl text-primary-800 sm:text-5xl">
@@ -205,7 +205,7 @@ export default function AboutPage() {
             {/* Value 3 */}
             <div className="bg-background px-8 py-12 text-center sm:px-10">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-secondary-100 text-secondary-600">
-                <Sparkles size={25} strokeWidth={1.5} />
+                <SearchCheck size={24} strokeWidth={1.5} />
               </div>
 
               <h3 className="mt-6 font-serif text-2xl text-primary-800">
@@ -222,20 +222,20 @@ export default function AboutPage() {
       </section>
 
       {/* Craftsmanship */}
-      <section className="relative overflow-hidden bg-primary-900 py-20 text-white sm:py-28">
+      <section className="relative overflow-hidden bg-primary-900 py-12 text-white sm:py-16">
         <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full border border-secondary-400/20" />
         <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full border border-secondary-400/10" />
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:px-12">
           <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-secondary-300">
-              The NOSEPINHOUSE Standard
+            <p className="mb-4 text-xs font-semibold text-secondary-300">
+              The NOSEPINHOUSE standard
             </p>
 
             <h2 className="font-serif text-4xl leading-tight sm:text-5xl">
               Details matter.
-              <span className="block italic text-secondary-300">
-                Quality matters more.
+              <span className="block text-secondary-300">
+                Quality matters more
               </span>
             </h2>
 
@@ -285,7 +285,7 @@ export default function AboutPage() {
       </section>
 
       {/* Trust */}
-      <section className="bg-primary-50 py-16 sm:py-20">
+      <section className="bg-primary-50 py-10 sm:py-12">
         <div className="mx-auto grid max-w-5xl gap-8 px-6 sm:px-8 md:grid-cols-3">
           <div className="flex items-center justify-center gap-4 text-center md:justify-start md:text-left">
             <ShieldCheck
@@ -338,15 +338,15 @@ export default function AboutPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="bg-background px-6 py-24 text-center sm:px-8 sm:py-32">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-secondary-600">
-          Find Something Beautiful
+      <section className="bg-background px-6 py-14 text-center sm:px-8 sm:py-20">
+        <p className="mb-4 text-xs font-semibold text-secondary-600">
+          Find something beautiful
         </p>
 
         <h2 className="mx-auto max-w-3xl font-serif text-4xl leading-tight text-primary-800 sm:text-5xl lg:text-6xl">
           Your next favourite piece
-          <span className="block italic text-secondary-600">
-            is waiting for you.
+          <span className="block text-secondary-600">
+            is waiting for you
           </span>
         </h2>
 

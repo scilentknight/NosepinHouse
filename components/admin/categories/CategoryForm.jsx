@@ -264,14 +264,14 @@ export function CategoryForm({ initialValues, onSubmit, onCancel, submitting = f
       {/* Basic Information */}
       <div className="rounded-xl border border-gray-200 bg-white p-6">
         <h2 className="mb-5 text-lg font-semibold text-gray-900">
-          Basic Information
+          Basic information
         </h2>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {/* Category Name */}
           <div>
             <label htmlFor="category-name" className="mb-2 block text-sm font-medium text-gray-700">
-              Category Name
+              Category name
             </label>
 
             <input id="category-name" type="text" value={values.name} onChange={(event) => set("name", event.target.value)} placeholder="Enter category name" required className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"/>
@@ -289,7 +289,7 @@ export function CategoryForm({ initialValues, onSubmit, onCancel, submitting = f
           {/* Parent Category */}
           <div>
             <label htmlFor="parent-category" className="mb-2 block text-sm font-medium text-gray-700">
-              Parent Category
+              Parent category
             </label>
 
             <ParentCategoryTreeSelect categories={parentOptions} value={values.parentCategoryId ?? ""} onChange={(value) => set("parentCategoryId", value || null)} loading={loadingCategories} excluded={excluded}/>
@@ -302,7 +302,7 @@ export function CategoryForm({ initialValues, onSubmit, onCancel, submitting = f
           {/* Sort Order */}
           <div>
             <label htmlFor="sort-order" className="mb-2 block text-sm font-medium text-gray-700">
-              Sort Order
+              Sort order
             </label>
 
             <input id="sort-order" type="number" value={values.sortOrder} onChange={(event) => set("sortOrder", Number(event.target.value))} min={0} className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"/>
@@ -327,7 +327,7 @@ export function CategoryForm({ initialValues, onSubmit, onCancel, submitting = f
           {/* Category Image */}
           <div>
             <label htmlFor="category-image" className="mb-2 block text-sm font-medium text-gray-700">
-              Category Image
+              Category image
             </label>
 
             <input id="category-image" type="file" accept="image/*" onChange={(event) => set("image", event.target.files?.[0] ?? null)} className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-1.5 file:text-sm"/>
@@ -336,7 +336,7 @@ export function CategoryForm({ initialValues, onSubmit, onCancel, submitting = f
           {/* Banner Image */}
           <div>
             <label htmlFor="category-banner" className="mb-2 block text-sm font-medium text-gray-700">
-              Banner Image
+              Banner image
             </label>
 
             <input id="category-banner" type="file" accept="image/*" onChange={(event) => set("bannerImage", event.target.files?.[0] ?? null)} className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-1.5 file:text-sm"/>
@@ -361,7 +361,7 @@ export function CategoryForm({ initialValues, onSubmit, onCancel, submitting = f
           {/* Meta Title */}
           <div>
             <label htmlFor="meta-title" className="mb-2 block text-sm font-medium text-gray-700">
-              Meta Title
+              Meta title
             </label>
 
             <input id="meta-title" type="text" value={values.metaTitle} onChange={(event) => set("metaTitle", event.target.value)} placeholder="Enter meta title" className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"/>
@@ -370,7 +370,7 @@ export function CategoryForm({ initialValues, onSubmit, onCancel, submitting = f
           {/* Meta Description */}
           <div>
             <label htmlFor="meta-description" className="mb-2 block text-sm font-medium text-gray-700">
-              Meta Description
+              Meta description
             </label>
 
             <textarea id="meta-description" value={values.metaDescription} onChange={(event) => set("metaDescription", event.target.value)} placeholder="Enter meta description" rows={3} className="w-full resize-none rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"/>
@@ -379,7 +379,7 @@ export function CategoryForm({ initialValues, onSubmit, onCancel, submitting = f
           {/* Meta Keywords */}
           <div>
             <label htmlFor="meta-keywords" className="mb-2 block text-sm font-medium text-gray-700">
-              Meta Keywords
+              Meta keywords
             </label>
 
             <input id="meta-keywords" type="text" value={values.metaKeywords} onChange={(event) => set("metaKeywords", event.target.value)} placeholder="gold jewellery, gold rings, jewellery" className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"/>
@@ -425,8 +425,8 @@ export function CategoryForm({ initialValues, onSubmit, onCancel, submitting = f
           {submitting
             ? "Saving..."
             : values.id
-                ? "Update Category"
-                : "Create Category"}
+                ? "Update category"
+                : "Create category"}
         </button>
       </div>
     </form>);

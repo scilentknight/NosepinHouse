@@ -3,6 +3,7 @@ import AppError from "@/core/errors/AppError";
 import { parsePagination } from "@/lib/admin-query";
 import { reviewSchema } from "@/schemas/review";
 import { interactionTrackingService } from "@/modules/recommendation";
+import ValidationError from "@/lib/validation/ValidationError";
 
 const statusSchema = z.object({
   status: z.enum(["PENDING", "APPROVED", "REJECTED"]),
@@ -16,7 +17,7 @@ export default class ReviewService {
   async submitReview(userId, body) {
     const parsed = reviewSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid review", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const orderItem = await this.reviewRepository.findOrderItemWithOrder(parsed.data.orderItemId);
@@ -91,7 +92,7 @@ export default class ReviewService {
 
     const parsed = statusSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     return this.reviewRepository.updateReview(numId, { status: parsed.data.status });

@@ -55,7 +55,7 @@ export function ManualPricingForm({ values, set }) {
       <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-sm text-amber-900">
         <div className="flex items-start gap-2">
           <span className="font-semibold text-amber-800">
-            Diamond & Stone Pricing Strategy:
+            Diamond & stone pricing strategy:
           </span>
           <span>
             Enter a gross price directly and select a discount percentage. Daily
@@ -68,7 +68,7 @@ export function ManualPricingForm({ values, set }) {
         {/* Field 1: Gross Price */}
         <div>
           <label className="mb-1.5 block text-sm font-semibold text-gray-800">
-            Gross Price (NPR) <span className="text-red-500">*</span>
+            Gross price (NPR) <span className="text-red-500">*</span>
           </label>
           <div className="relative">
             <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-medium text-gray-500">
@@ -89,7 +89,7 @@ export function ManualPricingForm({ values, set }) {
         {/* Field 2: Discount Percentage */}
         <div>
           <label className="mb-1.5 block text-sm font-semibold text-gray-800">
-            Discount Percentage <span className="text-red-500">*</span>
+            Discount percentage <span className="text-red-500">*</span>
           </label>
           <select value={discountVal} onChange={(e) => handleDiscountChange(e.target.value)} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 outline-none transition focus:border-slate-800 focus:ring-2 focus:ring-slate-100">
             {ALLOWED_MANUAL_DISCOUNT_PERCENTAGES.map((pct) => (<option key={pct} value={pct}>
@@ -104,16 +104,16 @@ export function ManualPricingForm({ values, set }) {
 
       {/* Field 3: Selling Price & Calculation Summary */}
       <div className="rounded-xl border border-gray-200 bg-gray-50/80 p-5 shadow-sm">
-        <h4 className="text-sm font-semibold uppercase tracking-wider text-gray-700">
-          Price Calculation Breakdown
+        <h4 className="text-sm font-semiboldr text-gray-700">
+          Price calculation breakdown
         </h4>
         <p className="mt-0.5 text-xs text-gray-500">
-          Formula: Selling Price = Gross Price × (1 − Discount Percentage / 100)
+          Formula: selling price = gross price × (1 − discount percentage / 100)
         </p>
 
         <div className="mt-4 space-y-3 text-sm">
           <div className="flex justify-between text-gray-600">
-            <span>Original / Gross Price</span>
+            <span>Original / gross price</span>
             <span className="font-semibold text-gray-900">
               {isValidGross && calculation
             ? formatCurrencyNpr(calculation.grossPrice)
@@ -122,12 +122,12 @@ export function ManualPricingForm({ values, set }) {
           </div>
 
           <div className="flex justify-between text-gray-600">
-            <span>Selected Discount</span>
+            <span>Selected discount</span>
             <span className="font-medium text-rose-600">{discountVal}%</span>
           </div>
 
           <div className="flex justify-between text-gray-600">
-            <span>Discount Amount</span>
+            <span>Discount amount</span>
             <span className="font-medium text-rose-600">
               -{" "}
               {isValidGross && calculation
@@ -139,14 +139,14 @@ export function ManualPricingForm({ values, set }) {
           <div className="border-t border-gray-200 pt-3">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-base font-bold text-gray-900">
-                  Calculated Selling Price
+                <span className="text-base font-semibold text-gray-900">
+                  Calculated selling price
                 </span>
-                <span className="ml-2 rounded bg-green-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-green-800">
+                <span className="ml-2 rounded bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-800">
                   Read-Only
                 </span>
               </div>
-              <span className="text-2xl font-extrabold text-emerald-700">
+              <span className="text-2xl font-semibold text-emerald-700">
                 {isValidGross && calculation
             ? formatCurrencyNpr(calculation.sellingPrice)
             : "Rs. 0.00"}

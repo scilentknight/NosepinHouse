@@ -2,6 +2,7 @@ import AppError from "@/core/errors/AppError";
 import { ensureUniqueSlug, slugify } from "@/lib/slug";
 import { attributeSchema, attributeValueSchema } from "@/schemas/admin-attribute";
 import { prisma } from "@/lib/prisma";
+import ValidationError from "@/lib/validation/ValidationError";
 
 export default class AttributeService {
   constructor(attributeRepository) {
@@ -15,7 +16,7 @@ export default class AttributeService {
   async createAttribute(body) {
     const parsed = attributeSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -42,7 +43,7 @@ export default class AttributeService {
 
     const parsed = attributeSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -88,7 +89,7 @@ export default class AttributeService {
 
     const parsed = attributeValueSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -119,7 +120,7 @@ export default class AttributeService {
 
     const parsed = attributeValueSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;

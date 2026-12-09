@@ -34,7 +34,7 @@ export function CouponForm({ initial, onSubmit, submitLabel }) {
     return (<form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="flex flex-col gap-6 lg:col-span-2">
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">General</h2>
+          <h2 className="text-xs font-semibold text-slate-500">General</h2>
           <div className="mt-4 flex flex-col gap-4">
             <Input label="Code" value={values.code} onChange={(e) => set("code", e.target.value.toUpperCase())} placeholder="e.g. SUMMER20" required/>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -55,7 +55,7 @@ export function CouponForm({ initial, onSubmit, submitLabel }) {
 
       <div className="flex flex-col gap-6">
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Settings</h2>
+          <h2 className="text-xs font-semibold text-slate-500">Settings</h2>
           <div className="mt-4 flex flex-col gap-4">
             <label className="flex items-center gap-2 text-sm text-gray-700">
               <input type="checkbox" checked={values.active} onChange={(e) => set("active", e.target.checked)} className="h-4 w-4 rounded border-gray-300"/>

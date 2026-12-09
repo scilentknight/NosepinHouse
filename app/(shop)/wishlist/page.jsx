@@ -8,15 +8,15 @@ import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/format";
 export default function WishlistPage() {
     const { lines, isLoading, removeItem } = useWishlist();
-    const { addItem } = useCart();
+    const { addItem, openCart } = useCart();
     if (isLoading) {
         return <div className="mx-auto max-w-5xl px-4 py-16 text-center text-gray-500">Loading your wishlist…</div>;
     }
     if (lines.length === 0) {
         return (<div className="mx-auto max-w-5xl px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Your wishlist is empty</h1>
+        <h1 className="text-2xl font-semibold text-gray-900">Your wishlist is empty</h1>
         <p className="mt-2 text-gray-500">Save items you love and find them here later.</p>
-        <Link href="/shop">
+        <Link href="/jewellery">
           <Button className="mt-6">Continue Shopping</Button>
         </Link>
       </div>);
@@ -26,9 +26,10 @@ export default function WishlistPage() {
             return;
         await addItem(String(line.productId), 1, line.variantId);
         await removeItem(line.productId, line.variantId);
+        openCart();
     }
     return (<div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900">My Wishlist</h1>
+      <h1 className="text-3xl font-semibold text-gray-900">My Wishlist</h1>
 
       <div className="mt-8 divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white p-2 shadow-soft">
         {lines.map((line) => (<div key={`${line.productId}-${line.variantId ?? "base"}`} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:gap-4">
@@ -47,7 +48,7 @@ export default function WishlistPage() {
                       <span className="text-xs text-gray-400 line-through font-normal">
                         {formatPrice(line.compareAtPrice)}
                       </span>
-                      {line.discountPercent && (<span className="rounded bg-rose-50 px-1 py-0.5 text-[10px] font-semibold text-rose-600">
+                      {line.discountPercent && (<span className="rounded bg-rose-50 px-1 py-0.5 text-[11px] font-semibold text-rose-600">
                           {line.discountPercent}% OFF
                         </span>)}
                     </>)}
@@ -66,7 +67,7 @@ export default function WishlistPage() {
                     <span className="text-xs text-gray-400 line-through font-normal">
                       {formatPrice(line.compareAtPrice)}
                     </span>
-                    {line.discountPercent && (<span className="rounded bg-rose-50 px-1 py-0.5 text-[10px] font-semibold text-rose-600">
+                    {line.discountPercent && (<span className="rounded bg-rose-50 px-1 py-0.5 text-[11px] font-semibold text-rose-600">
                         {line.discountPercent}% OFF
                       </span>)}
                   </>)}

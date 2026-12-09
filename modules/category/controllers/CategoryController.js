@@ -1,4 +1,4 @@
-import { ok, handleApiError } from "@/lib/api";
+import { ok, handleApiError, publicCache } from "@/lib/api";
 import { requireAdmin } from "@/lib/session";
 
 export default class CategoryController {
@@ -12,7 +12,7 @@ export default class CategoryController {
   async getStorefrontCategories() {
     try {
       const data = await this.categoryService.getStorefrontCategories();
-      return ok(data);
+      return publicCache(ok(data));
     } catch (error) {
       return handleApiError(error);
     }

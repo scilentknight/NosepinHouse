@@ -58,7 +58,7 @@ function EsewaReturnContent() {
           <path d="M6 6l12 12M18 6L6 18"/>
         </svg>
       </div>
-      <h1 className="mt-6 text-xl font-bold text-gray-900">Payment not completed</h1>
+      <h1 className="mt-6 text-xl font-semibold text-gray-900">Payment not completed</h1>
       <p className="mt-2 text-sm text-gray-500">{message}</p>
       <div className="mt-6 flex justify-center gap-3">
         <Link href="/checkout/payment">

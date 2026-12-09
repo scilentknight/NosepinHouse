@@ -1,6 +1,7 @@
 import AppError from "@/core/errors/AppError";
 import { parsePagination } from "@/lib/admin-query";
 import { couponSchema } from "@/schemas/admin-coupon";
+import ValidationError from "@/lib/validation/ValidationError";
 
 function serializeCoupon(coupon) {
   if (!coupon) return null;
@@ -75,7 +76,7 @@ export default class CouponService {
   async createCoupon(body) {
     const parsed = couponSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -105,7 +106,7 @@ export default class CouponService {
 
     const parsed = couponSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;

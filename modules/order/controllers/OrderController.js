@@ -3,6 +3,7 @@ import { requireAdmin, requireUser } from "@/lib/session";
 import { updateStatusSchema } from "@/schemas/admin-order";
 import { returnActionSchema } from "@/schemas/admin-order";
 import { returnRequestSchema } from "@/schemas/order";
+import ValidationError from "@/lib/validation/ValidationError";
 
 export default class OrderController {
   constructor(orderService) {
@@ -49,7 +50,7 @@ export default class OrderController {
       const body = await request.json();
       const parsed = updateStatusSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       await this.orderService.updateOrderStatus(id, parsed.data);
       return ok(null, "Order updated");
     } catch (error) {
@@ -81,7 +82,7 @@ export default class OrderController {
       const body = await request.json();
       const parsed = returnActionSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       await this.orderService.processAdminReturn(id, parsed.data);
       return ok(null, "Return updated");
     } catch (error) {
@@ -122,7 +123,7 @@ export default class OrderController {
       const body = await request.json();
       const parsed = returnRequestSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid return request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       await this.orderService.requestUserReturn(user.id, id, parsed.data.reason);
       return ok(null, "Return requested");
     } catch (error) {

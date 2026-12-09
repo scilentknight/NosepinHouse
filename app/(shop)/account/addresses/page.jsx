@@ -72,7 +72,7 @@ export default function AddressesPage() {
     }
     return (<div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">My Addresses</h1>
+        <h1 className="text-3xl font-semibold text-gray-900">My Addresses</h1>
         {formMode === "closed" && (<Button onClick={openCreate}>
             <Plus className="h-4 w-4"/> Add Address
           </Button>)}

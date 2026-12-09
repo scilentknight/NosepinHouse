@@ -98,7 +98,7 @@ export default function AttributesPage() {
         load();
     }
     return (<div>
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">Attributes</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Attributes</h1>
       <p className="mt-1 text-sm text-gray-500">
         Define reusable attributes (Color, Size, Material...) and their values. These power the product variant generator.
       </p>
@@ -119,7 +119,7 @@ export default function AttributesPage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <h2 className="text-sm font-semibold text-gray-900">{attr.name}</h2>
-                  {attr.type === "COLOR" && (<span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                  {attr.type === "COLOR" && (<span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
                       Color
                     </span>)}
                 </div>

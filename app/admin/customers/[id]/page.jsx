@@ -20,27 +20,22 @@ export default function AdminCustomerDetailPage() {
   const [message, setMessage] = useState(null);
   const [showVerifyDialog, setShowVerifyDialog] = useState(false);
 
-  async function load() {
-    const res = await fetch(`/api/admin/customers/${params.id}`);
-    const json = await res.json();
-    if (!res.ok) {
-      setCustomer(null);
-      setIsLoading(false);
-      return;
-    }
-    const data = json.data;
-    setCustomer(data);
-    setForm({
-      name: data.name ?? "",
-      email: data.email ?? "",
-      phone: data.phone ?? "",
-    });
-    setIsLoading(false);
-  }
-
   useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let active = true;
+    fetch(`/api/admin/customers/${params.id}`)
+      .then(async (res) => (res.ok ? (await res.json()).data : null))
+      .catch(() => null)
+      .then((data) => {
+        if (!active) return;
+        setCustomer(data);
+        if (data) {
+          setForm({ name: data.name ?? "", email: data.email ?? "", phone: data.phone ?? "" });
+        }
+        setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [params.id]);
 
   async function handleSave(e) {
@@ -99,7 +94,7 @@ export default function AdminCustomerDetailPage() {
 
       <div className="mt-3 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold tracking-tight text-gray-900">{customer.name}</h1>
+          <h1 className="truncate text-2xl font-semibold text-gray-900">{customer.name}</h1>
           <p className="mt-1 text-sm text-gray-500">{customer.email}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -128,7 +123,7 @@ export default function AdminCustomerDetailPage() {
 
       <div className="mt-6 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3">
         <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 shadow-soft lg:col-span-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Customer details</h2>
+          <h2 className="text-xs font-semibold text-slate-500">Customer details</h2>
           <form onSubmit={handleSave} className="mt-4 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
               label="Name"
@@ -159,7 +154,7 @@ export default function AdminCustomerDetailPage() {
         </section>
 
         <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 text-sm shadow-soft">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Summary</h2>
+          <h2 className="text-xs font-semibold text-slate-500">Summary</h2>
           <div className="mt-3 space-y-2 text-gray-600">
             <div className="flex justify-between gap-3">
               <span>Role</span>
@@ -186,11 +181,11 @@ export default function AdminCustomerDetailPage() {
       </div>
 
       <section className="mt-6 min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Recent orders</h2>
+        <h2 className="text-xs font-semibold text-slate-500">Recent orders</h2>
         {customer.orders?.length ? (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[420px] text-left text-sm">
-              <thead className="text-xs uppercase text-gray-500">
+              <thead className="text-xs text-gray-500">
                 <tr>
                   <th className="py-2">Order</th>
                   <th className="py-2">Date</th>

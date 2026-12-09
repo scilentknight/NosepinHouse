@@ -47,7 +47,7 @@ export default function EditCategoryPage() {
         return <p className="text-sm text-gray-500">Category not found.</p>;
     }
     return (<div className="mx-auto max-w-5xl">
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">Edit Category</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Edit category</h1>
       <p className="mt-1 text-sm text-gray-500">Update this category&apos;s details.</p>
       <div className="mt-6">
         {initial && <CategoryForm initialValues={initial} onSubmit={handleSubmit}/>}

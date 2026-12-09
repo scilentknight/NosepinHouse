@@ -1,15 +1,16 @@
 import { z } from "zod";
+import { zName, zEmail } from "@/lib/validation/zodBridge";
 
 export const customerPutSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(120),
-  email: z.string().trim().email("Enter a valid email").max(190),
+  name: zName(),
+  email: zEmail(),
   phone: z.string().trim().max(30).nullable().optional(),
 });
 
 export const customerPatchSchema = z
   .object({
-    name: z.string().trim().min(1, "Name is required").max(120).optional(),
-    email: z.string().trim().email("Enter a valid email").max(190).optional(),
+    name: zName().optional(),
+    email: zEmail().optional(),
     phone: z.string().trim().max(30).nullable().optional(),
     emailVerified: z.boolean().optional(),
   })

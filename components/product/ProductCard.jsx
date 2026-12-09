@@ -3,7 +3,7 @@ import { ProductImage } from "@/components/product/ProductImage";
 import { StarRating } from "@/components/ui/StarRating";
 import { WishlistButton } from "@/components/product/WishlistButton";
 import { formatPrice } from "@/lib/format";
-export function ProductCard({ product, className = "", linkQuery, }) {
+export function ProductCard({ product, className = "", linkQuery, priority = false, }) {
     const onSale = product.compareAtPrice != null && product.compareAtPrice > product.price;
     const discountPercentage = product.discountPercent ??
         (onSale && product.compareAtPrice
@@ -24,25 +24,25 @@ export function ProductCard({ product, className = "", linkQuery, }) {
     return (<Link href={linkQuery
             ? `/product/${product.slug}?${linkQuery}`
             : `/product/${product.slug}`} className={`group flex flex-col overflow-hidden bg-white transition-colors duration-200 hover:bg-gray-50 ${className}`}>
-      <div className="relative p-3">
-        <ProductImage src={productImage} alt={product.name} colorway={product.colorway} categorySlug={product.category?.slug} rounded={false} className="transition-transform duration-300 group-hover:scale-[1.03]"/>
+      <div className="relative overflow-hidden">
+        <ProductImage src={productImage} alt={product.name} colorway={product.colorway} categorySlug={product.category?.slug} rounded={false} priority={priority} className=""/>
 
-        {/* {product.category && (<span className="absolute left-5 top-5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-accent-700 shadow-sm backdrop-blur">
+        {/* {product.category && (<span className="absolute left-5 top-5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-accent-700 shadow-sm backdrop-blur">
             {product.category.name}
           </span>)} */}
 
-        {onSale && (<span className="absolute right-5 top-5 rounded-full bg-rose-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
+        {onSale && (<span className="absolute right-3 top-3 rounded-full bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
             {discountPercentage ? `${discountPercentage}% OFF` : "Sale"}
           </span>)}
 
-        {product.stock === 0 && (<span className="absolute right-5 top-5 rounded-full bg-gray-900/85 px-2.5 py-1 text-xs font-semibold text-white">
+        {product.stock === 0 && (<span className="absolute right-3 top-3 rounded-full bg-gray-900/85 px-2.5 py-1 text-xs font-semibold text-white">
             Out of stock
           </span>)}
 
         <WishlistButton productId={product.id} className="absolute bottom-3 right-3"/>
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 px-4 pb-5">
+      <div className="flex flex-1 flex-col gap-1.5 px-4 pb-5 pt-3">
         <h3 className="line-clamp-2 text-sm font-semibold text-gray-900">
           {product.name}
         </h3>
@@ -50,7 +50,7 @@ export function ProductCard({ product, className = "", linkQuery, }) {
         {typeof product.rating === "number" && product.rating > 0 && (<StarRating rating={product.rating} count={product.reviewCount}/>)}
 
         <div className="mt-1 flex flex-wrap items-baseline gap-2">
-          <span className="text-sm font-bold text-primary-700">
+          <span className="text-sm font-semibold text-primary-700">
             {formatPrice(product.price)}
           </span>
 

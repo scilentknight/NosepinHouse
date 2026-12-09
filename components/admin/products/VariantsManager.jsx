@@ -177,7 +177,7 @@ export function VariantsManager({ productId }) {
     }
     return (<div className="flex flex-col gap-6">
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Generate variants</h2>
+        <h2 className="text-xs font-semibold text-slate-500">Generate variants</h2>
         <p className="mt-1 text-xs text-gray-400">
           Select the attribute values that apply to this product. Every combination will be generated automatically.
         </p>
@@ -208,7 +208,7 @@ export function VariantsManager({ productId }) {
 
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <h2 className="text-xs font-semibold text-slate-500">
             {showTrashed ? "Trashed variants" : "Variants"}
           </h2>
           <button type="button" onClick={() => setShowTrashed((v) => !v)} className="text-xs font-medium text-slate-600 hover:text-slate-800">
@@ -246,7 +246,7 @@ export function VariantsManager({ productId }) {
 
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="border-b border-gray-100 text-xs uppercase tracking-wide text-gray-500">
+            <thead className="border-b border-gray-100 text-xs text-gray-500">
               <tr>
                 <th className="w-10 px-3 py-2"></th>
                 <th className="px-3 py-2">Variant</th>

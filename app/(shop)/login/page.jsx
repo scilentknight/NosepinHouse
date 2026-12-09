@@ -2,117 +2,95 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
-import { Eye, EyeOff } from "lucide-react";
-import { loginSchema } from "@/schemas/auth";
-import { Input } from "@/components/ui/Input";
+import { AuthCard, TextField, PasswordField, ValidationSummary } from "@/components/forms/FormFields";
 import { Button } from "@/components/ui/Button";
-import { Logo } from "@/components/layout/Logo";
+import { useFormValidation } from "@/hooks/useFormValidation";
+import { postJson } from "@/lib/http";
+
+/** Only same-site relative paths are accepted as post-login redirects (prevents open redirects). */
+function safeCallback(value) {
+  return value && value.startsWith("/") && !value.startsWith("//") ? value : null;
+}
+
 function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
-  const [formError, setFormError] = useState(null);
-  const [showPassword, setShowPassword] = useState(false);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(loginSchema) });
-  async function onSubmit(values) {
-    setFormError(null);
-    const result = await signIn("credentials", {
-      ...values,
-      redirect: false,
-    });
+  const params = useSearchParams();
+  const callbackUrl = safeCallback(params.get("callbackUrl"));
+  const form = useFormValidation("login", { email: params.get("email") || "", password: "" });
+  const [unverifiedEmail, setUnverifiedEmail] = useState(null);
+
+  const banner = params.get("verified")
+    ? "Email verified — sign in to continue."
+    : params.get("reset")
+      ? "Password updated — sign in with your new password."
+      : params.get("registered")
+        ? "Account created — sign in to continue."
+        : null;
+
+  const onSubmit = form.submit(async (data, { setFormError }) => {
+    setUnverifiedEmail(null);
+    const result = await signIn("credentials", { ...data, redirect: false });
     if (result?.error) {
-      if (result.error !== "CredentialsSignin" && result.error !== "Default") {
-        setFormError(result.error);
-      } else {
-        setFormError("Invalid email or password");
+      if (result.error === "EMAIL_NOT_VERIFIED") {
+        setUnverifiedEmail(data.email);
+        return;
       }
+      setFormError(["CredentialsSignin", "Default"].includes(result.error) ? "Invalid email or password." : result.error);
       return;
     }
-    router.push(callbackUrl);
+    const session = await fetch("/api/auth/session").then((r) => r.json()).catch(() => null);
+    const fallback = session?.user?.role === "ADMIN" ? "/admin" : "/account";
+    router.push(callbackUrl ?? fallback);
     router.refresh();
+  });
+
+  async function goVerify() {
+    await postJson("/api/register/resend-otp", { email: unverifiedEmail });
+    router.push(`/verify-otp?email=${encodeURIComponent(unverifiedEmail)}`);
   }
+
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-12">
-      <Logo showText={false} iconSize={88} className="mx-auto" />
+    <AuthCard
+      title="Welcome back"
+      subtitle="Sign in to your NOSEPIN HOUSE account."
+      footer={
+        <>
+          New here?{" "}
+          <Link href="/register" className="font-semibold text-primary-700 hover:underline">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        {banner && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{banner}</p>}
+        <TextField label="Email" type="email" autoComplete="email" {...form.bind("email")} />
+        <div className="flex flex-col gap-1.5">
+          <PasswordField label="Password" autoComplete="current-password" {...form.bind("password")} />
+          <Link href="/forgot-password" className="self-end text-xs font-semibold text-primary-700 hover:underline">
+            Forgot password?
+          </Link>
+        </div>
 
-      <h1 className="mt-1 text-center text-2xl font-bold tracking-tight text-gray-900">
-        Welcome back
-      </h1>
-
-      <p className="mt-2 text-center text-sm text-gray-500">
-        Log in to continue to NOSEPIN HOUSE
-      </p>
-
-      <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-soft">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          <Input
-            label="Email"
-            type="email"
-            autoComplete="email"
-            error={errors.email?.message}
-            {...register("email")}
-          />
-
-          <div className="flex flex-col gap-1.5">
-            <div className="relative">
-              <Input
-                label="Password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                error={errors.password?.message}
-                className="pr-10"
-                {...register("password")}
-              />
-
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3 top-[38px] text-gray-500 transition-colors hover:text-gray-700"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? (
-                  <EyeOff className="h-5 w-5" />
-                ) : (
-                  <Eye className="h-5 w-5" />
-                )}
-              </button>
-            </div>
-
-            <Link
-              href="/forgot-password"
-              className="self-end text-xs font-medium text-primary-600 hover:underline"
-            >
-              Forgot password?
-            </Link>
+        {form.formError && <ValidationSummary message={form.formError} />}
+        {unverifiedEmail && (
+          <div className="rounded-xl border border-secondary-200 bg-secondary-50 px-4 py-3 text-sm text-primary-900">
+            <p>Your email isn&apos;t verified yet. We can send you a new code.</p>
+            <button type="button" onClick={goVerify} className="mt-2 font-semibold text-primary-700 underline">
+              Send code &amp; verify
+            </button>
           </div>
+        )}
 
-          {formError && <p className="text-sm text-red-600">{formError}</p>}
-
-          <Button type="submit" size="lg" isLoading={isSubmitting}>
-            Log In
-          </Button>
-        </form>
-      </div>
-
-      <p className="mt-6 text-center text-sm text-gray-500">
-        Don&apos;t have an account?{" "}
-        <Link
-          href="/register"
-          className="font-medium text-primary-600 hover:underline"
-        >
-          Create one
-        </Link>
-      </p>
-    </div>
+        <Button type="submit" size="lg" isLoading={form.submitting}>
+          Sign in
+        </Button>
+      </form>
+    </AuthCard>
   );
 }
+
 export default function LoginPage() {
   return (
     <Suspense>

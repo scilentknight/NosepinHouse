@@ -1,6 +1,7 @@
 import AppError from "@/core/errors/AppError";
-import { addressSchema } from "@/schemas/checkout";
+import { formValidation } from "@/lib/validation";
 import { validateAddressLocation } from "@/lib/checkoutCore";
+import ValidationError from "@/lib/validation/ValidationError";
 
 export default class AddressService {
   constructor(addressRepository) {
@@ -12,9 +13,9 @@ export default class AddressService {
   }
 
   async createAddress(userId, body) {
-    const parsed = addressSchema.safeParse(body);
+    const parsed = formValidation("address", body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid address", 400);
+      throw new ValidationError(parsed.errors);
     }
 
     await validateAddressLocation(
@@ -48,9 +49,9 @@ export default class AddressService {
       throw new AppError("Address not found", 404);
     }
 
-    const parsed = addressSchema.safeParse(body);
+    const parsed = formValidation("address", body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid address", 400);
+      throw new ValidationError(parsed.errors);
     }
 
     await validateAddressLocation(

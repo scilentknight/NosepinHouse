@@ -117,15 +117,15 @@ export function OrderStatusActions({ orderId, status, returnRequested, onUpdated
           {showShipForm ? (<form onSubmit={handleShipSubmit} className="flex w-full min-w-0 flex-col gap-3 overflow-hidden rounded-lg border border-gray-200 p-3">
               <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="min-w-0">
-                  <Input label="Courier Name" value={courierName} onChange={(e) => setCourierName(e.target.value)} required className="w-full"/>
+                  <Input label="Courier name" value={courierName} onChange={(e) => setCourierName(e.target.value)} required className="w-full"/>
                 </div>
                 <div className="min-w-0">
-                  <Input label="Tracking Number" value={trackingNumber} onChange={(e) => setTrackingNumber(e.target.value)} required className="w-full"/>
+                  <Input label="Tracking number" value={trackingNumber} onChange={(e) => setTrackingNumber(e.target.value)} required className="w-full"/>
                 </div>
               </div>
               <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
                 <Button type="submit" variant="admin" size="sm" isLoading={isSubmitting} className="w-full shrink-0 sm:w-auto">
-                  Confirm Shipment
+                  Confirm shipment
                 </Button>
                 <Button type="button" variant="adminOutline" size="sm" onClick={() => setShowShipForm(false)} className="w-full shrink-0 sm:w-auto">
                   Cancel
@@ -136,7 +136,7 @@ export function OrderStatusActions({ orderId, status, returnRequested, onUpdated
             </Button>)}
 
           <Button variant="danger" size="sm" isLoading={isSubmitting} onClick={() => setShowCancelModal(true)} className="w-full sm:w-auto">
-            Cancel Order
+            Cancel order
           </Button>
         </div>)}
 
@@ -146,10 +146,10 @@ export function OrderStatusActions({ orderId, status, returnRequested, onUpdated
 
       {status === "DELIVERED" && returnRequested && (<div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
           <Button variant="admin" size="sm" isLoading={isSubmitting} className="w-full sm:w-auto" onClick={() => patchReturn("approve")}>
-            Approve Return
+            Approve return
           </Button>
           <Button variant="danger" size="sm" isLoading={isSubmitting} className="w-full sm:w-auto" onClick={() => patchReturn("reject")}>
-            Reject Return
+            Reject return
           </Button>
         </div>)}
 
@@ -159,7 +159,7 @@ export function OrderStatusActions({ orderId, status, returnRequested, onUpdated
           No further actions available for this order.
         </p>)}
 
-      <ConfirmModal open={showCancelModal} title="Cancel Order" message="Please select a reason for cancelling this order." confirmText="Cancel Order" cancelText="Keep Order" variant="danger" isLoading={isSubmitting} onCancel={() => {
+      <ConfirmModal open={showCancelModal} title="Cancel order" message="Please select a reason for cancelling this order." confirmText="Cancel Order" cancelText="Keep Order" variant="danger" isLoading={isSubmitting} onCancel={() => {
             if (isSubmitting)
                 return;
             setCancelReason("");

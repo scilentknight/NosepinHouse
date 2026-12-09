@@ -3,13 +3,14 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { AccountProfileCard } from "@/components/account/AccountProfileCard";
 import { RecommendedForYou } from "@/components/recommendation/RecommendedForYou";
+import { CustomerDashboard } from "@/components/account/CustomerDashboard";
 export default async function AccountPage() {
     const sessionUser = await getCurrentUser();
     if (!sessionUser)
         redirect("/login");
     const user = await prisma.user.findUnique({
         where: { id: sessionUser.id },
-        select: { name: true, email: true, phone: true, image: true, createdAt: true },
+        select: { name: true, email: true, phoneCountryCode: true, phone: true, image: true, createdAt: true },
     });
     if (!user)
         redirect("/login");
@@ -22,15 +23,18 @@ export default async function AccountPage() {
     ]);
     const totalSpent = Number(spentAgg._sum.total ?? 0);
     return (<div>
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">My Account</h1>
+        <h1 className="text-3xl font-semibold text-gray-900">My Account</h1>
 
         <AccountProfileCard initial={{
             name: user.name,
             email: user.email,
+            phoneCountryCode: user.phoneCountryCode ?? "+977",
             phone: user.phone,
             image: user.image,
             createdAt: user.createdAt.toISOString(),
         }} orderCount={orderCount} totalSpent={totalSpent} />
+
+        <CustomerDashboard />
 
         <div className="mt-10">
           <RecommendedForYou title="Recommended For You" subtitle="Handpicked jewellery based on your preferences" limit={4} />

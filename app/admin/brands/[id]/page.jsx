@@ -46,7 +46,7 @@ export default function EditBrandPage() {
     if (notFound)
         return <p className="text-sm text-gray-500">Brand not found.</p>;
     return (<div className="mx-auto max-w-5xl">
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">Edit Brand</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Edit brand</h1>
       <p className="mt-1 text-sm text-gray-500">Update this brand&apos;s details.</p>
       <div className="mt-6">{initial && <BrandForm initial={initial} onSubmit={handleSubmit} submitLabel="Save changes"/>}</div>
     </div>);

@@ -176,6 +176,22 @@ export default class MaterialRepository {
     });
   }
 
+  /** The active base rate saved for a material on one date, if any. */
+  async findBaseRateOn(materialId, rateDate) {
+    return this.db.materialRate.findFirst({
+      where: { materialId, rateDate, isBaseRate: true, status: "ACTIVE" },
+      include: { purity: true },
+    });
+  }
+
+  /** The most recent active base rate for this material and purity before a date (for the sanity check). */
+  async findLatestBaseRateBefore(materialId, purityId, rateDate) {
+    return this.db.materialRate.findFirst({
+      where: { materialId, purityId, isBaseRate: true, status: "ACTIVE", rateDate: { lt: rateDate } },
+      orderBy: { rateDate: "desc" },
+    });
+  }
+
   async clearBaseRates(materialId, rateDate) {
     return this.db.materialRate.updateMany({
       where: {

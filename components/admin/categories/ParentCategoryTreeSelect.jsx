@@ -6,13 +6,13 @@ export function ParentCategoryTreeSelect({ categories, value, onChange, loading 
     // Initially everything is collapsed.
     const [expandedIds, setExpandedIds] = useState(new Set());
     const containerRef = useRef(null);
-    /*
-     * Keep everything collapsed when the category
-     * tree changes.
-     */
-    useEffect(() => {
+    // Collapse everything whenever a new category tree arrives (state adjusted during render,
+    // which React prefers over an effect that immediately sets state again).
+    const [treeSource, setTreeSource] = useState(categories);
+    if (treeSource !== categories) {
+        setTreeSource(categories);
         setExpandedIds(new Set());
-    }, [categories]);
+    }
     /*
      * Close when clicking outside.
      */

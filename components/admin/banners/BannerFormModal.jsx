@@ -62,9 +62,9 @@ export function BannerFormModal({ title, initial, submitLabel, onSubmit, onClose
 
             <ImageUpload label="Image" value={values.image} onChange={(url) => set("image", url)} folder="banners"/>
 
-            <Input label="Link URL" value={values.linkUrl} onChange={(e) => set("linkUrl", e.target.value)} placeholder="/shop"/>
+            <Input label="Link URL" value={values.linkUrl} onChange={(e) => set("linkUrl", e.target.value)} placeholder="/jewellery"/>
 
-            <Input label="Button text" value={values.buttonText} onChange={(e) => set("buttonText", e.target.value)} placeholder="Shop Now"/>
+            <Input label="Button text" value={values.buttonText} onChange={(e) => set("buttonText", e.target.value)} placeholder="Shop now"/>
 
             <label className="flex items-center gap-2 text-sm text-gray-700">
               <input type="checkbox" checked={values.active} onChange={(e) => set("active", e.target.checked)} className="h-4 w-4 rounded border-gray-300"/>

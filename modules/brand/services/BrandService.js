@@ -3,6 +3,7 @@ import { ensureUniqueSlug } from "@/lib/slug";
 import { parsePagination } from "@/lib/admin-query";
 import { brandSchema, brandBulkActionSchema } from "@/schemas/admin-brand";
 import { prisma } from "@/lib/prisma";
+import ValidationError from "@/lib/validation/ValidationError";
 
 export default class BrandService {
   constructor(brandRepository) {
@@ -50,7 +51,7 @@ export default class BrandService {
   async createBrand(body) {
     const parsed = brandSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -85,7 +86,7 @@ export default class BrandService {
 
     const parsed = brandSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -159,7 +160,7 @@ export default class BrandService {
   async handleBulkAction(body) {
     const parsed = brandBulkActionSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const { ids, action } = parsed.data;

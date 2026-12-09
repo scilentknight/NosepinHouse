@@ -1,12 +1,5 @@
 import AppError from "@/core/errors/AppError";
-
-const allowedSubjects = new Set([
-  "order",
-  "product",
-  "shipping",
-  "return",
-  "other",
-]);
+import { validateOrThrow } from "@/lib/validation";
 
 const allowedStatuses = new Set([
   "NEW",
@@ -71,37 +64,13 @@ export default class ContactService {
   }
 
   async createMessage(body) {
-    const name = typeof body.name === "string" ? body.name.trim() : "";
-    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    const phone = typeof body.phone === "string" ? body.phone.trim() : "";
-    const subject = typeof body.subject === "string" ? body.subject.trim() : "";
-    const message = typeof body.message === "string" ? body.message.trim() : "";
-
-    if (!name || !email || !subject || !message) {
-      throw new AppError("Please fill in all required fields.", 400);
-    }
-    if (name.length > 100) {
-      throw new AppError("Name must be 100 characters or fewer.", 400);
-    }
-    if (email.length > 191 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      throw new AppError("Please enter a valid email address.", 400);
-    }
-    if (phone.length > 30) {
-      throw new AppError("Phone number is too long.", 400);
-    }
-    if (!allowedSubjects.has(subject)) {
-      throw new AppError("Please select a valid subject.", 400);
-    }
-    if (message.length < 10 || message.length > 5000) {
-      throw new AppError("Your message must be between 10 and 5000 characters.", 400);
-    }
-
+    const data = validateOrThrow("contact", body);
     return this.contactRepository.create({
-      name,
-      email,
-      phone: phone || null,
-      subject,
-      message,
+      name: data.name,
+      email: data.email,
+      phone: data.phone ? `${data.phoneCountryCode} ${data.phone}` : null,
+      subject: data.subject,
+      message: data.message,
       status: "NEW",
     });
   }

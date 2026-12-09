@@ -13,7 +13,7 @@ export default function NewBrandPage() {
         return { ok: true };
     }
     return (<div className="mx-auto max-w-5xl">
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">New Brand</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">New brand</h1>
       <p className="mt-1 text-sm text-gray-500">Create a new product brand.</p>
       <div className="mt-6">
         <BrandForm initial={EMPTY_BRAND} onSubmit={handleSubmit} submitLabel="Create brand"/>

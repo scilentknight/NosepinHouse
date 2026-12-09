@@ -107,7 +107,7 @@ export default function PaymentPage() {
     const tax = draft.tax ?? 0;
     const total = Math.max(0, subtotal - discount) + shippingFee + tax;
     return (<div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900">Payment</h1>
+      <h1 className="text-3xl font-semibold text-gray-900">Payment</h1>
 
       <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-soft">
         <div className="space-y-1.5 text-sm text-gray-600">
@@ -131,7 +131,7 @@ export default function PaymentPage() {
               <span className="shrink-0 whitespace-nowrap">{formatPrice(tax)}</span>
             </div>)}
         </div>
-        <div className="mt-3 flex items-start justify-between gap-3 border-t border-gray-100 pt-3 text-lg font-bold text-gray-900">
+        <div className="mt-3 flex items-start justify-between gap-3 border-t border-gray-100 pt-3 text-lg font-semibold text-gray-900">
           <span>Total to pay</span>
           <span className="shrink-0 whitespace-nowrap">{formatPrice(total)}</span>
         </div>
@@ -153,7 +153,7 @@ export default function PaymentPage() {
               <div className="flex flex-1 items-center gap-3">
                 {methods?.esewaLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={methods.esewaLogo} alt="eSewa" className="h-10 w-auto max-w-[96px] shrink-0 rounded-md object-contain"/>) : (<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#60BB46] text-sm font-bold text-white">
+            <img src={methods.esewaLogo} alt="eSewa" className="h-10 w-auto max-w-[96px] shrink-0 rounded-md object-contain"/>) : (<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#60BB46] text-sm font-semibold text-white">
                     e
                   </span>)}
                 <div>

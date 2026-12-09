@@ -3,6 +3,7 @@ import { ensureUniqueSlug } from "@/lib/slug";
 import { parsePagination } from "@/lib/admin-query";
 import { categorySchema, categoryBulkActionSchema, categoryReorderSchema } from "@/schemas/admin-category";
 import { prisma } from "@/lib/prisma";
+import ValidationError from "@/lib/validation/ValidationError";
 
 export default class CategoryService {
   constructor(categoryRepository) {
@@ -118,7 +119,7 @@ export default class CategoryService {
   async createCategory(body) {
     const parsed = categorySchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -154,7 +155,7 @@ export default class CategoryService {
 
     const parsed = categorySchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -236,7 +237,7 @@ export default class CategoryService {
   async handleBulkAction(body) {
     const parsed = categoryBulkActionSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const { ids, action } = parsed.data;
@@ -261,7 +262,7 @@ export default class CategoryService {
   async reorderCategories(body) {
     const parsed = categoryReorderSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     return this.categoryRepository.reorder(parsed.data.items);

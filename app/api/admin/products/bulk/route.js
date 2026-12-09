@@ -1,5 +1,8 @@
 import { productController } from "@/modules/product";
+import { audited } from "@/lib/audit";
 
-export async function POST(request) {
+async function handlePOST(request) {
   return productController.handleBulkAction(request);
 }
+
+export const POST = audited(handlePOST);

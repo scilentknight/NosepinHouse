@@ -1,59 +1,63 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the admin theme toggle (.dark on the admin shell), not the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @plugin "@tailwindcss/typography";
 
 :root {
   --background: #fbf6ee;
-  --foreground: #2f211d;
+  --foreground: #2a1a17;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jost);
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-geist-mono);
 
-  /* NOSEPIN Luxury Jewellery Palette */
+  /* NOSEPIN Heritage Maroon palette */
 
-  /* Primary — Deep Brown */
-  --color-primary-50: #f7efec;
-  --color-primary-100: #eadbd6;
-  --color-primary-200: #d5bbb3;
-  --color-primary-300: #bd968b;
-  --color-primary-400: #a66f62;
-  --color-primary-500: #783f35;
-  --color-primary-600: #69362e;
-  --color-primary-700: #592d27;
-  --color-primary-800: #48241f;
-  --color-primary-900: #381c19;
-  --color-primary-950: #24120f;
+  /* Primary — Maroon (500 is the brand colour) */
+  --color-primary-50: #fbf1f2;
+  --color-primary-100: #f3dcdf;
+  --color-primary-200: #e6b9bf;
+  --color-primary-300: #c98993;
+  --color-primary-400: #8c3a46;
+  --color-primary-500: #5b1a23;
+  --color-primary-600: #4c1520;
+  --color-primary-700: #3e1017;
+  --color-primary-800: #330d13;
+  --color-primary-900: #280a0f;
+  --color-primary-950: #1a0609;
 
-  /* Secondary — Gold */
-  --color-secondary-50: #fbf8ed;
-  --color-secondary-100: #f3e9c8;
-  --color-secondary-200: #e7d49a;
-  --color-secondary-300: #d8ba65;
-  --color-secondary-400: #c8a043;
-  --color-secondary-500: #ba8b30;
-  --color-secondary-600: #a07825;
-  --color-secondary-700: #82601e;
-  --color-secondary-800: #654a18;
-  --color-secondary-900: #493511;
-  --color-secondary-950: #2d210a;
+  /* Secondary — Antique gold */
+  --color-secondary-50: #fbf6ee;
+  --color-secondary-100: #f3e6d3;
+  --color-secondary-200: #ecdcb3;
+  --color-secondary-300: #e2c98f;
+  --color-secondary-400: #c9a45c;
+  --color-secondary-500: #b08a3e;
+  --color-secondary-600: #8a6a2b;
+  --color-secondary-700: #6e5422;
+  --color-secondary-800: #54401a;
+  --color-secondary-900: #3b2d12;
+  --color-secondary-950: #241b0a;
 
-  /* Accent — Antique Gold */
-  --color-accent-50: #faf7e8;
-  --color-accent-100: #f1e9bf;
-  --color-accent-200: #e2d38b;
-  --color-accent-300: #cdbb57;
-  --color-accent-400: #ad9b22;
-  --color-accent-500: #937902;
-  --color-accent-600: #7d6602;
-  --color-accent-700: #655200;
-  --color-accent-800: #4d3e00;
-  --color-accent-900: #352b00;
-  --color-accent-950: #211b00;
+  /* Accent — same antique gold family */
+  --color-accent-50: #fbf6ee;
+  --color-accent-100: #f3e6d3;
+  --color-accent-200: #ecdcb3;
+  --color-accent-300: #e2c98f;
+  --color-accent-400: #c9a45c;
+  --color-accent-500: #b08a3e;
+  --color-accent-600: #8a6a2b;
+  --color-accent-700: #6e5422;
+  --color-accent-800: #54401a;
+  --color-accent-900: #3b2d12;
+  --color-accent-950: #241b0a;
 }
 
 body {
@@ -80,14 +84,14 @@ body {
 
   .shadow-soft {
     box-shadow:
-      0 1px 2px rgba(120, 63, 53, 0.04),
-      0 8px 24px -8px rgba(120, 63, 53, 0.12);
+      0 1px 2px rgba(91, 26, 35, 0.04),
+      0 8px 24px -8px rgba(91, 26, 35, 0.12);
   }
 
   .shadow-soft-lg {
     box-shadow:
-      0 2px 4px rgba(120, 63, 53, 0.06),
-      0 16px 32px -12px rgba(120, 63, 53, 0.18);
+      0 2px 4px rgba(91, 26, 35, 0.06),
+      0 16px 32px -12px rgba(91, 26, 35, 0.18);
   }
 }
 

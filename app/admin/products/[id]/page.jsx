@@ -92,7 +92,7 @@ export default function EditProductPage() {
     if (notFound)
         return <p className="text-sm text-gray-500">Product not found.</p>;
     return (<div>
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">Edit Product</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Edit product</h1>
       <p className="mt-1 text-sm text-gray-500">Update this product&apos;s details.</p>
       <div className="mt-6">{initial && <ProductForm initial={initial} onSubmit={handleSubmit} submitLabel="Save changes"/>}</div>
     </div>);

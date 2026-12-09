@@ -18,11 +18,11 @@ import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 const PAGE_SIZE = 20;
 
 const SUBJECT_LABELS = {
-  order: "Order Inquiry",
-  product: "Product Inquiry",
-  shipping: "Shipping & Delivery",
-  return: "Returns & Exchange",
-  other: "Something Else",
+  order: "Order inquiry",
+  product: "Product inquiry",
+  shipping: "Shipping & delivery",
+  return: "Returns & exchange",
+  other: "Something else",
 };
 
 function formatDate(date) {
@@ -179,7 +179,7 @@ export default function AdminInquiriesPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-2xl font-semibold text-gray-900">
             Inquiries
           </h1>
           <p className="mt-1 text-sm text-gray-500">
@@ -242,7 +242,7 @@ export default function AdminInquiriesPage() {
           <>
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                <thead className="border-b border-gray-100 bg-gray-50 text-xs text-gray-500">
                   <tr>
                     <th className="px-4 py-3">Customer</th>
                     <th className="px-4 py-3">Subject</th>

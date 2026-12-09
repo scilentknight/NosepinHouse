@@ -1,87 +1,59 @@
 "use client";
-import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { registerSchema } from "@/schemas/auth";
-import { Input } from "@/components/ui/Input";
+import { AuthCard, TextField, PasswordField, PhoneField, ValidationSummary } from "@/components/forms/FormFields";
 import { Button } from "@/components/ui/Button";
-import { Logo } from "@/components/layout/Logo";
+import { useFormValidation } from "@/hooks/useFormValidation";
+import { postJson } from "@/lib/http";
+
+const LABELS = { name: "Name", email: "Email", phone: "Phone", phoneCountryCode: "Country code", password: "Password", confirmPassword: "Confirm password" };
+
 export default function RegisterPage() {
-    const router = useRouter();
-    const [formError, setFormError] = useState(null);
-    const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm({
-        resolver: zodResolver(registerSchema),
-    });
-    async function onSubmit(values) {
-        setFormError(null);
-        try {
-            const res = await fetch("/api/register", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(values),
-            });
-            const json = await res.json().catch(() => null);
-            if (!res.ok) {
-                setFormError(json?.message ?? "Something went wrong. Please try again.");
-                return;
-            }
-            /*
-             * Registration is now pending email verification.
-             *
-             * Do NOT call signIn() here.
-             * The user must verify the OTP first.
-             */
-            if (json?.pendingVerification) {
-                const email = json?.data?.email ?? values.email;
-                router.push(`/verify-otp?email=${encodeURIComponent(email)}`);
-                return;
-            }
-            // Fallback in case the API doesn't return pendingVerification.
-            router.push("/login");
-        }
-        catch (error) {
-            console.error("Registration error:", error);
-            setFormError("Unable to connect to the server. Please try again.");
-        }
+  const router = useRouter();
+  const form = useFormValidation("register", { name: "", email: "", phoneCountryCode: "+977", phone: "", password: "", confirmPassword: "" });
+
+  const onSubmit = form.submit(async (data, { applyServerErrors }) => {
+    const { ok, body } = await postJson("/api/register", { ...data, confirmPassword: form.values.confirmPassword });
+    if (!ok) return applyServerErrors(body);
+    if (body.pendingVerification) {
+      router.push(`/verify-otp?email=${encodeURIComponent(body.data.email)}`);
+    } else {
+      router.push("/login?registered=1");
     }
-    return (<div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-12">
-      <Logo showText={false} iconSize={48} className="mx-auto"/>
+  });
 
-      <h1 className="mt-4 text-center text-2xl font-bold tracking-tight text-gray-900">
-        Create your account
-      </h1>
+  return (
+    <AuthCard
+      title="Create your account"
+      subtitle="Save favourites, track orders and get recommendations picked for your style."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link href="/login" className="font-semibold text-primary-700 hover:underline">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <TextField label="Full name" autoComplete="name" placeholder="Ram Thapa" {...form.bind("name")} />
+        <TextField label="Email" type="email" autoComplete="email" placeholder="you@example.com" {...form.bind("email")} />
+        <PhoneField
+          codeProps={form.bind("phoneCountryCode")}
+          numberProps={form.bind("phone")}
+          error={form.errors.phone?.join(" ") || form.errors.phoneCountryCode?.join(" ")}
+        />
+        <PasswordField label="Password" autoComplete="new-password" showPolicy {...form.bind("password")} />
+        <PasswordField label="Confirm password" autoComplete="new-password" {...form.bind("confirmPassword")} />
 
-      <p className="mt-2 text-center text-sm text-gray-500">
-        Discover timeless jewellery for every occasion
-      </p>
+        {form.submitted && form.errorCount > 1 && <ValidationSummary errors={form.errors} labels={LABELS} />}
+        {form.formError && <ValidationSummary message={form.formError} />}
 
-      <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-soft">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          <Input label="Full Name" autoComplete="name" error={errors.name?.message} {...register("name")}/>
-
-          <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")}/>
-
-          <Input label="Phone (optional)" autoComplete="tel" error={errors.phone?.message} {...register("phone")}/>
-
-          <Input label="Password" type="password" autoComplete="new-password" error={errors.password?.message} {...register("password")}/>
-
-          {formError && <p className="text-sm text-red-600">{formError}</p>}
-
-          <Button type="submit" size="lg" isLoading={isSubmitting}>
-            Create Account
-          </Button>
-        </form>
-      </div>
-
-      <p className="mt-6 text-center text-sm text-gray-500">
-        Already have an account?{" "}
-        <Link href="/login" className="font-medium text-primary-600 hover:underline">
-          Log in
-        </Link>
-      </p>
-    </div>);
+        <Button type="submit" size="lg" isLoading={form.submitting} className="mt-1">
+          Create account
+        </Button>
+        <p className="text-center text-xs text-gray-500">We&apos;ll email you a 6-digit code to verify your address.</p>
+      </form>
+    </AuthCard>
+  );
 }

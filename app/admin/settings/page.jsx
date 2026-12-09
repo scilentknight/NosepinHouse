@@ -20,7 +20,7 @@ const CARDS = [
     },
     {
         href: "/admin/settings/shipping",
-        title: "Shipping & Tax",
+        title: "Shipping & tax",
         description: "Set per-country shipping rates and VAT/tax percentages applied at checkout.",
         icon: <path d="M3 7l1-3h11l1 3M3 7h13M3 7v9a1 1 0 001 1h1m11-10v10a1 1 0 01-1 1H8m8-11h3l2 4v6a1 1 0 01-1 1h-1m-9 0a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>,
     },
@@ -33,7 +33,7 @@ const CARDS = [
 ];
 export default function SettingsHubPage() {
     return (<div>
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">Settings</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Settings</h1>
       <p className="mt-1 text-sm text-gray-500">Store-wide configuration.</p>
 
       <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">

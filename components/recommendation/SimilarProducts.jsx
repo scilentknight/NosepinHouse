@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
 import { ProductCard } from "@/components/product/ProductCard";
-import { trackRecommendationClick } from "./ProductViewTracker";
+import { getOrCreateSessionId, trackRecommendationClick } from "./ProductViewTracker";
 
-export function SimilarProducts({ productId, title = "Similar Pieces You'll Love", limit = 4 }) {
+/** Product page "Recommended For You": hybrid of content similarity and co-engagement (CF). */
+export function SimilarProducts({ productId, title = "Recommended For You", limit = 4 }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -16,7 +16,10 @@ export function SimilarProducts({ productId, title = "Similar Pieces You'll Love
     async function load() {
       setLoading(true);
       try {
-        const res = await fetch(`/api/recommendations/similar/${productId}?limit=${limit}`);
+        const sid = getOrCreateSessionId();
+        const res = await fetch(`/api/recommendations/similar/${productId}?limit=${limit}`, {
+          headers: sid ? { "x-session-id": sid } : {},
+        });
         if (!res.ok) throw new Error("Failed to load similar products");
         const json = await res.json();
         if (!cancelled && Array.isArray(json.data)) {
@@ -40,18 +43,17 @@ export function SimilarProducts({ productId, title = "Similar Pieces You'll Love
   }
 
   return (
-    <section className="mt-16 border-t border-gray-100 pt-10">
+    <section className="mt-10 border-t border-gray-100 pt-8">
       <div className="mb-8 flex items-center justify-between">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary-700">
-            <Sparkles className="h-3.5 w-3.5" />
-            Content Match
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-700">
+            Picked for this piece
           </div>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-gray-900">
+          <h2 className="mt-1 text-2xl font-semibold text-gray-900">
             {title}
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Selected based on matching metal, purity, and craftsmanship.
+            Pieces with a similar design, and favourites of customers who loved this one.
           </p>
         </div>
       </div>
@@ -71,7 +73,7 @@ export function SimilarProducts({ productId, title = "Similar Pieces You'll Love
           {products.map((product) => (
             <div
               key={product.id}
-              onClick={() => trackRecommendationClick(product.id, "SIMILAR_ATTRIBUTES")}
+              onClick={() => trackRecommendationClick(product.id, product.strategy)}
               className="flex flex-col"
             >
               {product.reason && (

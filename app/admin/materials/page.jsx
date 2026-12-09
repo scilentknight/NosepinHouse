@@ -32,7 +32,7 @@ export default async function MaterialsPage() {
     return (<div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-2xl font-semibold text-gray-900">
             Materials
           </h1>
           <p className="mt-1 text-sm text-gray-500">
@@ -43,7 +43,7 @@ export default async function MaterialsPage() {
         <Link href="/admin/materials/new">
           <Button variant="admin" size="sm">
             <Plus className="h-4 w-4"/>
-            New Material
+            New material
           </Button>
         </Link>
       </div>

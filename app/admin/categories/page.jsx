@@ -74,7 +74,7 @@ export default function CategoriesPage() {
     return (<div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-2xl font-semibold text-gray-900">
             Categories
           </h1>
           <p className="mt-1 text-sm text-gray-500">
@@ -89,7 +89,7 @@ export default function CategoriesPage() {
           </Link>
           <Link href="/admin/categories/new">
             <Button variant="admin" size="sm">
-              New Category
+              New category
             </Button>
           </Link>
         </div>
@@ -126,7 +126,7 @@ export default function CategoriesPage() {
           </p>) : (<div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-soft">
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[560px] text-left text-sm">
-                <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                <thead className="border-b border-gray-100 bg-gray-50 text-xs text-gray-500">
                   <tr>
                     <th className="w-10 px-4 py-3"></th>
                     <th className="px-4 py-3">Name</th>

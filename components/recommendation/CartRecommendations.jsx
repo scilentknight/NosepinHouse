@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Sparkles, ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { ProductImage } from "@/components/product/ProductImage";
 import { formatPrice } from "@/lib/format";
-import { trackRecommendationClick } from "./ProductViewTracker";
+import { trackRecommendationClick, getOrCreateSessionId } from "./ProductViewTracker";
 
 export function CartRecommendations({ limit = 3 }) {
   const [products, setProducts] = useState([]);
@@ -17,7 +17,10 @@ export function CartRecommendations({ limit = 3 }) {
     async function load() {
       setLoading(true);
       try {
-        const res = await fetch(`/api/recommendations/bestsellers?limit=${limit}`);
+        const sid = getOrCreateSessionId();
+        const res = await fetch(`/api/recommendations/personalized?limit=${limit}&context=CART`, {
+          headers: sid ? { "x-session-id": sid } : {},
+        });
         if (!res.ok) throw new Error("Failed to load");
         const json = await res.json();
         if (!cancelled && Array.isArray(json.data)) {
@@ -41,9 +44,9 @@ export function CartRecommendations({ limit = 3 }) {
   return (
     <div className="rounded-2xl border border-[#e8ddd2] bg-white p-5 shadow-soft">
       <div className="mb-4 flex items-center gap-2">
-        <Sparkles className="h-4 w-4 text-[#937902]" />
+        <ShoppingBag className="h-4 w-4 text-[#8a6a2b]" aria-hidden />
         <h3 className="text-sm font-semibold text-gray-900">
-          Frequently Paired With Your Bag
+          Often bought with these
         </h3>
       </div>
 
@@ -65,7 +68,7 @@ export function CartRecommendations({ limit = 3 }) {
             <Link
               key={product.id}
               href={`/product/${product.slug}`}
-              onClick={() => trackRecommendationClick(product.id, "CART_RECOMMENDATION")}
+              onClick={() => trackRecommendationClick(product.id, product.strategy)}
               className="group flex items-center gap-3 rounded-xl border border-gray-100 p-2.5 transition-colors hover:bg-[#fbf6ee]"
             >
               <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-gray-50">
@@ -80,7 +83,7 @@ export function CartRecommendations({ limit = 3 }) {
                 <h4 className="truncate text-xs font-semibold text-gray-900 group-hover:text-primary-700">
                   {product.name}
                 </h4>
-                <p className="mt-0.5 text-xs font-bold text-primary-700">
+                <p className="mt-0.5 text-xs font-semibold text-primary-700">
                   {formatPrice(product.price)}
                 </p>
               </div>

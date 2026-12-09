@@ -65,7 +65,7 @@ export default function AdminReviewsPage() {
     return (<div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Reviews</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Reviews</h1>
           <p className="mt-1 text-sm text-gray-500">Moderate customer reviews before they go live on product pages.</p>
         </div>
       </div>
@@ -84,7 +84,7 @@ export default function AdminReviewsPage() {
         {isLoading ? (<p className="p-8 text-center text-sm text-gray-500">Loading...</p>) : rows.length === 0 ? (<p className="p-8 text-center text-sm text-gray-500">No reviews found.</p>) : (<>
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                <thead className="border-b border-gray-100 bg-gray-50 text-xs text-gray-500">
                   <tr>
                     <th className="px-4 py-3">Product</th>
                     <th className="px-4 py-3">Reviewer</th>

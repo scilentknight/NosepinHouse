@@ -11,15 +11,42 @@ import { getPaymentSettings } from "@/lib/settings";
 import { generateOrderNumber } from "@/lib/orderNumber";
 import { buildEsewaFormFields, resolveEsewaConfig, checkEsewaStatus } from "@/lib/esewa";
 import { notify } from "@/lib/notify";
-import { sendMailBestEffort, orderConfirmationEmail } from "@/lib/mail";
+import { sendMailBestEffort, orderConfirmationEmail, paymentConfirmationEmail } from "@/lib/mail";
+import { notificationService } from "@/modules/notification/service";
 import { renderInvoicePdf } from "@/lib/invoice";
 import AppError from "@/core/errors/AppError";
+import { formatPrice } from "@/lib/format";
+
+/** Admin notifications for a newly placed order (deduplicated per order). */
+function notifyAdminsOfOrder(order, { paid, customer }) {
+  const link = `/admin/orders/${order.id}`;
+  notificationService.notifyAdmins({
+    type: "ORDER_NEW",
+    title: `New order ${order.orderNumber}`,
+    message: `${customer} placed an order for ${formatPrice(Number(order.total))} (${paid ? "paid via eSewa" : "cash on delivery"}).`,
+    link,
+    entityType: "order",
+    entityId: order.id,
+    dedupeKey: `order-new:${order.id}`,
+  });
+  if (paid) {
+    notificationService.notifyAdmins({
+      type: "PAYMENT_RECEIVED",
+      title: "Payment received",
+      message: `${formatPrice(Number(order.total))} received via eSewa for ${order.orderNumber}.`,
+      link,
+      entityType: "order",
+      entityId: order.id,
+      dedupeKey: `payment-received:${order.id}`,
+    });
+  }
+}
 import { interactionTrackingService } from "@/modules/recommendation";
 
 export default class CheckoutService {
   async placeCodOrder(user, body) {
     if (body.paymentMethod !== "COD") {
-      throw new AppError(400, "Use /api/checkout/esewa/initiate for online payment");
+      throw new AppError("Use /api/checkout/esewa/initiate for online payment", 400);
     }
 
     const shipping = await resolveShippingAddress(user, body);
@@ -29,13 +56,13 @@ export default class CheckoutService {
 
     const paymentSettings = await getPaymentSettings();
     if (!paymentSettings.codEnabled) {
-      throw new AppError(400, "Cash on Delivery is currently unavailable");
+      throw new AppError("Cash on Delivery is currently unavailable", 400);
     }
     if (paymentSettings.codMinOrderAmount && subtotal < Number(paymentSettings.codMinOrderAmount)) {
-      throw new AppError(400, `Minimum order amount for Cash on Delivery is Rs ${Number(paymentSettings.codMinOrderAmount)}`);
+      throw new AppError(`Minimum order amount for Cash on Delivery is Rs ${Number(paymentSettings.codMinOrderAmount)}`, 400);
     }
     if (paymentSettings.codMaxOrderAmount && subtotal > Number(paymentSettings.codMaxOrderAmount)) {
-      throw new AppError(400, `Maximum order amount for Cash on Delivery is Rs ${Number(paymentSettings.codMaxOrderAmount)}`);
+      throw new AppError(`Maximum order amount for Cash on Delivery is Rs ${Number(paymentSettings.codMaxOrderAmount)}`, 400);
     }
 
     const { discount, couponId } = await applyCoupon(subtotal, body.couponCode);
@@ -58,6 +85,7 @@ export default class CheckoutService {
     });
 
     await notify(user.id, `Your order ${order.orderNumber} has been placed and is now Processing.`);
+    notifyAdminsOfOrder(order, { paid: false, customer: shipping.fullName });
 
     for (const item of cart.items) {
       interactionTrackingService
@@ -129,7 +157,7 @@ export default class CheckoutService {
   async initiateEsewaPayment(user, body, requestUrl) {
     const paymentSettings = await getPaymentSettings();
     if (!paymentSettings.esewaEnabled) {
-      throw new AppError(400, "Online payment via eSewa is currently unavailable");
+      throw new AppError("Online payment via eSewa is currently unavailable", 400);
     }
 
     const shipping = await resolveShippingAddress(user, body, { persist: false });
@@ -139,7 +167,7 @@ export default class CheckoutService {
     const { shippingFee, tax, total } = await computeShippingAndTax(shipping.country, subtotal, discount, shipping.municipalityId);
 
     if (total <= 0) {
-      throw new AppError(400, "Order total must be greater than zero to pay online");
+      throw new AppError("Order total must be greater than zero to pay online", 400);
     }
 
     const transactionUuid = generateOrderNumber();
@@ -162,7 +190,7 @@ export default class CheckoutService {
   async completeEsewaPayment(user, body) {
     const { prisma } = await import("@/lib/prisma");
     const transactionUuid = body.transactionUuid;
-    if (!transactionUuid) throw new AppError(400, "Missing transaction reference");
+    if (!transactionUuid) throw new AppError("Missing transaction reference", 400);
 
     const existing = await prisma.order.findUnique({ where: { orderNumber: transactionUuid } });
     if (existing) return { orderNumber: existing.orderNumber, alreadyRecorded: true };
@@ -179,11 +207,11 @@ export default class CheckoutService {
     const result = await checkEsewaStatus(transactionUuid, total, esewaConfig);
 
     if (result.status !== "COMPLETE") {
-      throw new AppError(402, `Payment ${result.status.toLowerCase()} — no order was created. Your cart is unchanged.`);
+      throw new AppError(`Payment ${result.status.toLowerCase()} — no order was created. Your cart is unchanged.`, 402);
     }
 
     if (Math.abs(Number(result.total_amount) - total) > 0.01) {
-      throw new AppError(409, "The confirmed payment amount doesn't match your cart total. Please contact support before retrying.");
+      throw new AppError("The confirmed payment amount doesn't match your cart total. Please contact support before retrying.", 409);
     }
 
     const order = await createOrderFromCart({
@@ -205,6 +233,8 @@ export default class CheckoutService {
     });
 
     await notify(user.id, `Your order ${order.orderNumber} has been placed and is now Processing.`);
+    notifyAdminsOfOrder(order, { paid: true, customer: shipping.fullName });
+    await sendMailBestEffort({ to: shipping.email, ...paymentConfirmationEmail({ ...order, total: Number(order.total), fullName: shipping.fullName }) });
 
     for (const item of cart.items) {
       interactionTrackingService

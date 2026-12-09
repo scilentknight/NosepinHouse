@@ -99,30 +99,75 @@ enum AddressType {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
-  name         String
-  image        String?
-  email        String   @unique
-  passwordHash String
-  phone        String?
-  role         Role     @default(USER)
+  id               Int     @id @default(autoincrement())
+  name             String  @db.VarChar(80)
+  image            String?
+  email            String  @unique @db.VarChar(191)
+  passwordHash     String
+  // Phone is stored split: E.164 calling code ("+977") + national significant number ("9861252006")
+  phoneCountryCode String? @db.VarChar(6)
+  phone            String? @db.VarChar(20)
+  role             Role    @default(USER)
+  isActive         Boolean @default(true)
 
-  // Email verification
-  emailVerified             DateTime?
-  verificationCode          String?
-  verificationCodeExpiresAt DateTime?
+  emailVerified    DateTime?
+  lastLoginAt      DateTime?
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
 
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  addresses          Address[]
-  cart               Cart?
-  wishlist           Wishlist?
-  orders             Order[]
-  reviews            Review[]
-  notifications      Notification[]
+  addresses           Address[]
+  cart                Cart?
+  wishlist            Wishlist?
+  orders              Order[]
+  reviews             Review[]
+  notifications       Notification[]
   passwordResetTokens PasswordResetToken[]
-  interactions       ProductInteraction[]
+  otpTokens           OtpToken[]
+  interactions        ProductInteraction[]
+  auditLogs           AuditLog[]
+  inventoryMovements  InventoryMovement[]
+
+  @@unique([phoneCountryCode, phone])
+  @@index([role, createdAt])
+}
+
+enum OtpPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+// One-time passcodes. Only a SHA-256 HMAC of the code is stored; a code is single-use (consumedAt)
+// and every new code for the same email+purpose invalidates the older ones.
+model OtpToken {
+  id         Int        @id @default(autoincrement())
+  userId     Int?
+  email      String     @db.VarChar(191)
+  purpose    OtpPurpose
+  codeHash   String     @db.VarChar(128)
+  attempts   Int        @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime   @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email, purpose, createdAt])
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+// Fixed-window counters for rate limiting (login, OTP resend/verify, registration). DB-backed so the
+// limit holds across server instances.
+model RateLimitBucket {
+  key         String   @id @db.VarChar(191)
+  count       Int      @default(0)
+  windowStart DateTime
+  expiresAt   DateTime
+
+  @@index([expiresAt])
 }
 
 model Address {
@@ -318,7 +363,14 @@ model Product {
 
   warranty        String?
   tags            Json?
-  colorway        String  @default("green")
+  colorway        String  @default("gold")
+
+  // Jewellery descriptors used by search filters and the content-based recommender
+  jewelleryType   String? @db.VarChar(40)
+  metal           String? @db.VarChar(40)
+  stoneType       String? @db.VarChar(40)
+  style           String? @db.VarChar(40)
+  occasion        String? @db.VarChar(40)
 
   status          ProductStatus @default(DRAFT)
   publishedAt     DateTime?
@@ -352,14 +404,86 @@ model Product {
   orderItems    OrderItem[]
   reviews       Review[]
   interactions  ProductInteraction[]
+  popularity    ProductPopularity?
+  similarFrom   ProductSimilarity[] @relation("SimilarityFrom")
+  similarTo     ProductSimilarity[] @relation("SimilarityTo")
+  inventoryMovements InventoryMovement[]
 
   // ---------------------------------------------------------
   // Indexes
   // ---------------------------------------------------------
-  @@index([categoryId])
+  @@index([categoryId, status])
   @@index([brandId])
-  @@index([status])
+  @@index([status, deletedAt, createdAt])
+  // Storefront default sort: featured first, then newest.
+  @@index([status, deletedAt, isFeatured, createdAt])
+  @@index([status, deletedAt, stock])
   @@index([deletedAt])
+  @@index([jewelleryType])
+}
+
+// Precomputed popularity aggregates, refreshed by the scheduler (lib/jobs). Read by homepage sections
+// and as the cold-start fallback of the recommender, so no page request scans the interaction table.
+model ProductPopularity {
+  productId      Int      @id
+  viewsTotal     Int      @default(0)
+  views7d        Int      @default(0)
+  views30d       Int      @default(0)
+  wishlistCount  Int      @default(0)
+  cartAdds30d    Int      @default(0)
+  purchases30d   Int      @default(0)
+  unitsSoldTotal Int      @default(0)
+  ordersTotal    Int      @default(0)
+  ratingAvg      Float    @default(0)
+  ratingCount    Int      @default(0)
+  trendingScore  Float    @default(0)
+  popularityScore Float   @default(0)
+  updatedAt      DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([trendingScore])
+  @@index([popularityScore])
+  @@index([views30d])
+  @@index([unitsSoldTotal])
+}
+
+// Top-K content-based (cosine) neighbours per product, precomputed by the scheduler.
+model ProductSimilarity {
+  productId        Int
+  similarProductId Int
+  score            Float
+  updatedAt        DateTime @updatedAt
+
+  product        Product @relation("SimilarityFrom", fields: [productId], references: [id], onDelete: Cascade)
+  similarProduct Product @relation("SimilarityTo", fields: [similarProductId], references: [id], onDelete: Cascade)
+
+  @@id([productId, similarProductId])
+  @@index([productId, score])
+  @@index([similarProductId])
+}
+
+enum RecommendationContext {
+  HOME
+  PRODUCT
+  CART
+  API
+}
+
+// One row per recommendation list served, for offline evaluation (CTR via RECOMMENDATION_CLICK events).
+model RecommendationLog {
+  id          Int                   @id @default(autoincrement())
+  userId      Int?
+  sessionId   String?               @db.VarChar(100)
+  context     RecommendationContext
+  sourceProductId Int?
+  strategy    String                @db.VarChar(40)
+  alpha       Float
+  productIds  Json
+  createdAt   DateTime              @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
 }
 
 model Material {
@@ -686,13 +810,95 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user    User                 @relation(fields: [userId], references: [id])
-  coupon  Coupon?              @relation(fields: [couponId], references: [id])
-  items   OrderItem[]
-  history OrderStatusHistory[]
+  user     User                 @relation(fields: [userId], references: [id])
+  coupon   Coupon?              @relation(fields: [couponId], references: [id])
+  items    OrderItem[]
+  history  OrderStatusHistory[]
+  payments Payment[]
 
-  @@index([userId])
-  @@index([status])
+  @@index([userId, placedAt])
+  @@index([status, placedAt])
+  @@index([placedAt])
+  @@index([paymentStatus])
+}
+
+enum PaymentProvider {
+  COD
+  ESEWA
+}
+
+// Payment attempts/settlements for an order. Order.paymentStatus stays the denormalised current state.
+model Payment {
+  id        Int             @id @default(autoincrement())
+  orderId   Int
+  provider  PaymentProvider
+  amount    Decimal         @db.Decimal(10, 2)
+  status    PaymentStatus   @default(PENDING)
+  reference String?         @db.VarChar(120)
+  paidAt    DateTime?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([status, createdAt])
+}
+
+enum InventoryReason {
+  ORDER
+  CANCELLATION
+  RETURN
+  RESTOCK
+  ADJUSTMENT
+}
+
+// Append-only stock ledger: every stock change writes one row so inventory history is auditable.
+model InventoryMovement {
+  id        Int             @id @default(autoincrement())
+  productId Int
+  variantId Int?
+  change    Int
+  reason    InventoryReason
+  reference String?         @db.VarChar(120)
+  actorId   Int?
+  createdAt DateTime        @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  actor   User?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([productId, createdAt])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?
+  action     String   @db.VarChar(80)
+  entityType String   @db.VarChar(40)
+  entityId   String?  @db.VarChar(64)
+  metadata   Json?
+  ip         String?  @db.VarChar(64)
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+}
+
+// Scheduler bookkeeping + a lease lock so a job never runs twice concurrently (even across instances).
+model JobRun {
+  name           String    @id @db.VarChar(60)
+  lockedUntil    DateTime?
+  lastStartedAt  DateTime?
+  lastFinishedAt DateTime?
+  lastStatus     String?   @db.VarChar(20)
+  lastError      String?   @db.Text
+  lastDurationMs Int?
+  runCount       Int       @default(0)
+  failCount      Int       @default(0)
 }
 
 model OrderItem {
@@ -703,6 +909,8 @@ model OrderItem {
   name      String
   image     String?
   price     Decimal  @db.Decimal(10, 2)
+  // Cost snapshot at purchase time; null when the product had no cost price (profit then excluded)
+  unitCost  Decimal? @db.Decimal(10, 2)
   quantity  Int
 
   order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -813,16 +1021,44 @@ model InvoiceSettings {
   updatedAt     DateTime @updatedAt
 }
 
+enum NotificationType {
+  ORDER_NEW
+  ORDER_STATUS
+  ORDER_PENDING
+  PAYMENT_RECEIVED
+  PAYMENT_FAILED
+  CUSTOMER_NEW
+  PRODUCT_NEW
+  STOCK_LOW
+  STOCK_OUT
+  RETURN_REQUEST
+  REVIEW_NEW
+  SYSTEM
+  GENERAL
+}
+
+// Per-recipient notifications. Admin notifications fan out to one row per admin, so read state is
+// per admin. (userId, dedupeKey) is unique, which makes repeated triggers idempotent.
 model Notification {
-  id        Int      @id @default(autoincrement())
-  userId    Int
-  message   String
-  read      Boolean  @default(false)
-  createdAt DateTime @default(now())
+  id         Int              @id @default(autoincrement())
+  userId     Int
+  type       NotificationType @default(GENERAL)
+  title      String           @default("") @db.VarChar(150)
+  message    String           @db.VarChar(500)
+  link       String?          @db.VarChar(255)
+  entityType String?          @db.VarChar(40)
+  entityId   String?          @db.VarChar(64)
+  dedupeKey  String?          @db.VarChar(150)
+  read       Boolean          @default(false)
+  readAt     DateTime?
+  createdAt  DateTime         @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
+  @@unique([userId, dedupeKey])
+  @@index([userId, read, createdAt])
+  @@index([userId, createdAt])
+  @@index([type])
 }
 
 
@@ -867,8 +1103,8 @@ model ProductInteraction {
 
   @@index([userId, productId])
   @@index([sessionId, productId])
-  @@index([productId])
-  @@index([eventType])
+  @@index([productId, eventType, createdAt])
+  @@index([eventType, createdAt])
   @@index([createdAt])
 }
 

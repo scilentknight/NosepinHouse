@@ -24,12 +24,13 @@ export function ProductGallery({ images, productName, colorway, categorySlug, })
     return (<div className="max-w-md">
       <div className="relative">
         <div className="relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl bg-gray-100 shadow-soft" onMouseEnter={() => setIsZooming(true)} onMouseLeave={() => setIsZooming(false)} onMouseMove={handleMouseMove}>
-          <Image src={active.url} alt={active.alt || productName} fill sizes="(min-width: 1024px) 50vw, 100vw" unoptimized={active.url.includes("/uploads/")} className="object-cover" priority/>
+          <Image src={active.url} alt={active.alt || productName} fill sizes="(min-width: 640px) 448px, 100vw" className="object-cover" preload/>
         </div>
 
         {/* Daraz-style magnifier: a same-size panel showing a 2x-zoomed crop that tracks the cursor. */}
         {isZooming && (<div aria-hidden className="absolute left-full top-0 z-20 ml-4 hidden aspect-square w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-soft-lg lg:block" style={{
-                backgroundImage: `url(${active.url})`,
+                // Optimised 1536px rendition (2× the panel) instead of the multi-megabyte original.
+                backgroundImage: `url(/_next/image?url=${encodeURIComponent(active.url)}&w=1536&q=75)`,
                 backgroundSize: "200%",
                 backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
                 backgroundRepeat: "no-repeat",
@@ -45,7 +46,7 @@ export function ProductGallery({ images, productName, colorway, categorySlug, })
 
           <div ref={thumbStripRef} className="flex flex-1 gap-2 overflow-x-auto scroll-smooth scrollbar-none">
             {validImages.map((img, i) => (<button key={i} type="button" onClick={() => setActiveIndex(i)} onMouseEnter={() => setActiveIndex(i)} className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition-colors ${i === activeIndex ? "border-primary-500" : "border-transparent hover:border-gray-300"}`} aria-label={`View photo ${i + 1}`} aria-current={i === activeIndex}>
-                <Image src={img.url} alt={img.alt || `${productName} photo ${i + 1}`} fill sizes="64px" unoptimized={img.url.includes("/uploads/")} className="object-cover"/>
+                <Image src={img.url} alt={img.alt || `${productName} photo ${i + 1}`} fill sizes="64px" className="object-cover"/>
               </button>))}
           </div>
 

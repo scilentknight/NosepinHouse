@@ -81,7 +81,7 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
 
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {weight !== null && (<div className="rounded-xl border border-gray-200 bg-white p-4">
-                    <p className="text-xs uppercase tracking-wide text-gray-400">
+                    <p className="text-xs text-gray-400">
                       Weight
                     </p>
 
@@ -89,7 +89,7 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
                   </div>)}
 
                 {warranty && (<div className="rounded-xl border border-gray-200 bg-white p-4">
-                    <p className="text-xs uppercase tracking-wide text-gray-400">
+                    <p className="text-xs text-gray-400">
                       Warranty
                     </p>
 
@@ -99,7 +99,7 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
                   </div>)}
 
                 <div className="rounded-xl border border-gray-200 bg-white p-4">
-                  <p className="text-xs uppercase tracking-wide text-gray-400">
+                  <p className="text-xs text-gray-400">
                     Stock
                   </p>
 
@@ -187,7 +187,7 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
                               <p className="text-xs text-gray-400">
                                 {item.material.code}
                               </p>
-                              {item.material.type && (<span className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold ${isPrecious
+                              {item.material.type && (<span className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${isPrecious
                                 ? "bg-amber-50 text-amber-800"
                                 : "bg-blue-50 text-blue-800"}`}>
                                   {item.material.type.replace("_", " ")}
@@ -245,14 +245,14 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
                                   <span className="text-gray-400 line-through">
                                     {formatRs(item.stoneGrossPrice)}
                                   </span>
-                                  <span className="block text-[10px] text-gray-500">
+                                  <span className="block text-[11px] text-gray-500">
                                     Stone MRP
                                   </span>
                                 </div>) : hasManualPrice ? (<div>
                                   <span className="text-gray-400 line-through">
                                     {formatRs(item.manualGrossPrice)}
                                   </span>
-                                  <span className="block text-[10px] text-gray-500">
+                                  <span className="block text-[11px] text-gray-500">
                                     Material MRP
                                   </span>
                                 </div>) : metalCost ? (<span className="font-medium text-gray-700">
@@ -262,18 +262,18 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
 
                             {/* Discount */}
                             <td className="px-4 py-4 text-xs">
-                              {hasStonePrice && item.stoneDiscountPercent != null ? (<span className="inline-block rounded bg-rose-50 px-2 py-0.5 font-bold text-rose-600">
+                              {hasStonePrice && item.stoneDiscountPercent != null ? (<span className="inline-block rounded bg-rose-50 px-2 py-0.5 font-semibold text-rose-600">
                                   −{item.stoneDiscountPercent}%
-                                </span>) : hasManualPrice && item.manualDiscountPercent != null ? (<span className="inline-block rounded bg-rose-50 px-2 py-0.5 font-bold text-rose-600">
+                                </span>) : hasManualPrice && item.manualDiscountPercent != null ? (<span className="inline-block rounded bg-rose-50 px-2 py-0.5 font-semibold text-rose-600">
                                   −{item.manualDiscountPercent}%
                                 </span>) : (<span className="text-gray-400">—</span>)}
                             </td>
 
                             {/* Net Price */}
-                            <td className="px-4 py-4 text-right text-xs font-bold text-gray-900">
+                            <td className="px-4 py-4 text-right text-xs font-semibold text-gray-900">
                               {hasStonePrice && stoneSellingPrice != null ? (<div>
                                   <span>{formatRs(stoneSellingPrice)}</span>
-                                  {metalCost ? (<span className="block text-[10px] text-gray-500 font-normal">
+                                  {metalCost ? (<span className="block text-[11px] text-gray-500 font-normal">
                                       + Metal: {formatRs(metalCost)}
                                     </span>) : null}
                                 </div>) : hasManualPrice && manualSellingPrice != null ? (<span>{formatRs(manualSellingPrice)}</span>) : metalCost ? (<span>{formatRs(metalCost)}</span>) : (<span className="text-gray-400 font-normal">—</span>)}
@@ -294,7 +294,7 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
             {/* Overall Price Summary */}
             <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
               <div className="border-b border-gray-100 bg-gray-50 px-5 py-3.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                <h4 className="text-xs font-boldr text-gray-500">
                   Overall Price Summary
                 </h4>
               </div>
@@ -318,7 +318,7 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
                       </p>
                     </div>
                     <div className="text-right">
-                      <span className="inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600">
+                      <span className="inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-600">
                         {discountPercent != null ? `−${discountPercent}%` : ""} ({formatRs(discountAmount)})
                       </span>
                     </div>
@@ -326,10 +326,10 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
 
                 <div className="flex items-center justify-between bg-emerald-50/40 px-5 py-4 text-sm">
                   <div>
-                    <span className="font-bold text-gray-900">Selling Price</span>
+                    <span className="font-semibold text-gray-900">Selling Price</span>
                     <p className="text-xs text-emerald-700">Final price payable</p>
                   </div>
-                  <span className="text-xl font-extrabold text-emerald-700">
+                  <span className="text-xl font-semibold text-emerald-700">
                     {sellingPrice != null ? formatRs(sellingPrice) : "—"}
                   </span>
                 </div>
@@ -339,7 +339,7 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
             {/* Itemized Materials & Stones Breakdown */}
             {materials.length > 0 && (<div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
                 <div className="border-b border-gray-100 bg-gray-50 px-5 py-3.5">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                  <h4 className="text-xs font-boldr text-gray-500">
                     Material & Stone Breakdown
                   </h4>
                   <p className="text-[11px] text-gray-400">
@@ -365,13 +365,13 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
                     return (<div key={item.id} className="p-5 space-y-3">
                         <div className="flex items-center justify-between">
                           <div>
-                            <span className="font-bold text-gray-900">
+                            <span className="font-semibold text-gray-900">
                               {item.material.name}
                             </span>
                             {item.purity && (<span className="ml-2 text-xs font-medium text-gray-500">
                                 ({item.purity.name})
                               </span>)}
-                            <span className={`ml-2 rounded px-1.5 py-0.5 text-[10px] font-semibold ${isPrecious ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-blue-800"}`}>
+                            <span className={`ml-2 rounded px-1.5 py-0.5 text-[11px] font-semibold ${isPrecious ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-blue-800"}`}>
                               {item.material.type?.replace("_", " ")}
                             </span>
                           </div>
@@ -391,7 +391,7 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
                                 <span>Market Rate:</span>
                                 <span className="font-semibold text-gray-900">{formatRs(item.rate)} / {item.rateUnit || item.unit}</span>
                               </div>) : null}
-                            {metalCost ? (<div className="flex justify-between border-t border-gray-200 pt-1.5 font-bold text-gray-900">
+                            {metalCost ? (<div className="flex justify-between border-t border-gray-200 pt-1.5 font-semibold text-gray-900">
                                 <span>Metal Cost:</span>
                                 <span>{formatRs(metalCost)}</span>
                               </div>) : null}
@@ -411,7 +411,7 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
                                 <span>Stone Discount:</span>
                                 <span>−{item.stoneDiscountPercent}% ({formatRs(item.stoneGrossPrice - (stoneSelling ?? 0))})</span>
                               </div>)}
-                            <div className="flex items-center justify-between border-t border-rose-200/60 pt-1.5 font-bold text-gray-900">
+                            <div className="flex items-center justify-between border-t border-rose-200/60 pt-1.5 font-semibold text-gray-900">
                               <span>Stone Net Price:</span>
                               <span>{formatRs(stoneSelling)}</span>
                             </div>
@@ -431,7 +431,7 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
                                 <span>Discount:</span>
                                 <span>−{item.manualDiscountPercent}% ({formatRs(item.manualGrossPrice - (manualSelling ?? 0))})</span>
                               </div>)}
-                            <div className="flex items-center justify-between border-t border-blue-200/60 pt-1.5 font-bold text-gray-900">
+                            <div className="flex items-center justify-between border-t border-blue-200/60 pt-1.5 font-semibold text-gray-900">
                               <span>Material Net Price:</span>
                               <span>{formatRs(manualSelling)}</span>
                             </div>
@@ -444,7 +444,7 @@ export function ProductDetailTabs({ shortDescription, fullDescription, weight, w
             {/* Additional Charges */}
             {(labourCharge > 0 || makingCharge > 0 || otherCharge > 0) && (<div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
                 <div className="border-b border-gray-100 bg-gray-50 px-5 py-3.5">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                  <h4 className="text-xs font-boldr text-gray-500">
                     Additional Charges
                   </h4>
                   <p className="text-[11px] text-gray-400">

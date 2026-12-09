@@ -1,5 +1,8 @@
 import { productController } from "@/modules/product";
+import { audited } from "@/lib/audit";
 
-export async function DELETE(request, context) {
+async function handleDELETE(request, context) {
   return productController.permanentDeleteProduct(request, context);
 }
+
+export const DELETE = audited(handleDELETE);

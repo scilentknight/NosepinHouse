@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pencil, Trash2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -56,18 +56,15 @@ export default function ShippingTaxSettingsPage() {
         })
             .finally(() => setIsLoading(false));
     }, []);
-    const districtsForModal = useMemo(() => {
-        if (!tree || !municipalityRateModal?.values.provinceId)
-            return [];
-        const province = tree.provinces.find((p) => p.id === municipalityRateModal.values.provinceId);
-        return province?.districts ?? [];
-    }, [tree, municipalityRateModal?.values.provinceId]);
-    const municipalitiesForModal = useMemo(() => {
-        if (!municipalityRateModal?.values.districtId)
-            return [];
-        const district = districtsForModal.find((d) => d.id === municipalityRateModal.values.districtId);
-        return district?.municipalities ?? [];
-    }, [districtsForModal, municipalityRateModal?.values.districtId]);
+    // Plain derived values: the React Compiler memoises these automatically.
+    const modalProvinceId = municipalityRateModal?.values.provinceId;
+    const modalDistrictId = municipalityRateModal?.values.districtId;
+    const districtsForModal = tree && modalProvinceId
+        ? (tree.provinces.find((p) => p.id === modalProvinceId)?.districts ?? [])
+        : [];
+    const municipalitiesForModal = modalDistrictId
+        ? (districtsForModal.find((d) => d.id === modalDistrictId)?.municipalities ?? [])
+        : [];
     useEffect(() => {
         const timer = setTimeout(load, 0);
         return () => clearTimeout(timer);
@@ -190,7 +187,7 @@ export default function ShippingTaxSettingsPage() {
         }
     }
     return (<div>
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">Shipping &amp; Tax</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Shipping &amp; Tax</h1>
       <p className="mt-1 text-sm text-gray-500">
         Configure per-country shipping rates and VAT/tax rates applied at checkout.
       </p>
@@ -198,7 +195,7 @@ export default function ShippingTaxSettingsPage() {
       <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-gray-900">Shipping Zones</h2>
+            <h2 className="text-sm font-semibold text-gray-900">Shipping zones</h2>
             <p className="mt-0.5 text-xs text-gray-500">
               Matched by the customer&apos;s shipping country. The zone marked Default is used when no exact match is found.
             </p>
@@ -207,7 +204,7 @@ export default function ShippingTaxSettingsPage() {
             setFormError(null);
             setZoneModal({ id: null, values: EMPTY_ZONE });
         }}>
-            <Plus className="mr-1 h-4 w-4"/> Add Zone
+            <Plus className="mr-1 h-4 w-4"/> Add zone
           </Button>
         </div>
 
@@ -215,7 +212,7 @@ export default function ShippingTaxSettingsPage() {
           {isLoading ? (<p className="py-6 text-center text-sm text-gray-500">Loading...</p>) : zones.length === 0 ? (<p className="py-6 text-center text-sm text-gray-500">No shipping zones configured yet.</p>) : (<>
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[640px] text-left text-sm">
-                  <thead className="border-b border-gray-100 text-xs uppercase tracking-wide text-gray-500">
+                  <thead className="border-b border-gray-100 text-xs text-gray-500">
                     <tr>
                       <th className="px-4 py-3">Country</th>
                       <th className="px-4 py-3">Label</th>
@@ -309,7 +306,7 @@ export default function ShippingTaxSettingsPage() {
       <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-gray-900">Tax Rates</h2>
+            <h2 className="text-sm font-semibold text-gray-900">Tax rates</h2>
             <p className="mt-0.5 text-xs text-gray-500">
               VAT/tax percent applied to the post-discount amount, by shipping country. Countries with no match pay no tax.
             </p>
@@ -318,7 +315,7 @@ export default function ShippingTaxSettingsPage() {
             setFormError(null);
             setRateModal({ id: null, values: EMPTY_RATE });
         }}>
-            <Plus className="mr-1 h-4 w-4"/> Add Tax Rate
+            <Plus className="mr-1 h-4 w-4"/> Add tax rate
           </Button>
         </div>
 
@@ -326,7 +323,7 @@ export default function ShippingTaxSettingsPage() {
           {isLoading ? (<p className="py-6 text-center text-sm text-gray-500">Loading...</p>) : rates.length === 0 ? (<p className="py-6 text-center text-sm text-gray-500">No tax rates configured yet.</p>) : (<>
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[560px] text-left text-sm">
-                  <thead className="border-b border-gray-100 text-xs uppercase tracking-wide text-gray-500">
+                  <thead className="border-b border-gray-100 text-xs text-gray-500">
                     <tr>
                       <th className="px-4 py-3">Country</th>
                       <th className="px-4 py-3">Label</th>
@@ -401,7 +398,7 @@ export default function ShippingTaxSettingsPage() {
       <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-gray-900">Municipality Shipping Rates</h2>
+            <h2 className="text-sm font-semibold text-gray-900">Municipality shipping rates</h2>
             <p className="mt-0.5 text-xs text-gray-500">
               Overrides the Nepal shipping zone for a specific city/municipality — useful for cheaper local delivery or
               surcharging remote areas. Falls back to the zone above when a municipality has no override.
@@ -411,7 +408,7 @@ export default function ShippingTaxSettingsPage() {
             setFormError(null);
             setMunicipalityRateModal({ id: null, values: EMPTY_MUNICIPALITY_RATE });
         }}>
-            <Plus className="mr-1 h-4 w-4"/> Add Municipality Rate
+            <Plus className="mr-1 h-4 w-4"/> Add municipality rate
           </Button>
         </div>
 
@@ -419,7 +416,7 @@ export default function ShippingTaxSettingsPage() {
           {isLoading ? (<p className="py-6 text-center text-sm text-gray-500">Loading...</p>) : municipalityRates.length === 0 ? (<p className="py-6 text-center text-sm text-gray-500">No municipality-specific rates configured yet.</p>) : (<>
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[640px] text-left text-sm">
-                  <thead className="border-b border-gray-100 text-xs uppercase tracking-wide text-gray-500">
+                  <thead className="border-b border-gray-100 text-xs text-gray-500">
                     <tr>
                       <th className="px-4 py-3">Municipality</th>
                       <th className="px-4 py-3">Label</th>
@@ -508,7 +505,7 @@ export default function ShippingTaxSettingsPage() {
         </div>
       </section>
 
-      {zoneModal && (<ModalShell title={zoneModal.id === null ? "Add Shipping Zone" : "Edit Shipping Zone"} onClose={() => setZoneModal(null)}>
+      {zoneModal && (<ModalShell title={zoneModal.id === null ? "Add shipping zone" : "Edit shipping zone"} onClose={() => setZoneModal(null)}>
           <form onSubmit={(e) => {
                 e.preventDefault();
                 saveZone();
@@ -532,13 +529,13 @@ export default function ShippingTaxSettingsPage() {
                 Cancel
               </Button>
               <Button type="submit" variant="admin" size="sm" isLoading={isSaving}>
-                {zoneModal.id === null ? "Add Zone" : "Save Changes"}
+                {zoneModal.id === null ? "Add zone" : "Save changes"}
               </Button>
             </div>
           </form>
         </ModalShell>)}
 
-      {rateModal && (<ModalShell title={rateModal.id === null ? "Add Tax Rate" : "Edit Tax Rate"} onClose={() => setRateModal(null)}>
+      {rateModal && (<ModalShell title={rateModal.id === null ? "Add tax rate" : "Edit tax rate"} onClose={() => setRateModal(null)}>
           <form onSubmit={(e) => {
                 e.preventDefault();
                 saveRate();
@@ -558,13 +555,13 @@ export default function ShippingTaxSettingsPage() {
                 Cancel
               </Button>
               <Button type="submit" variant="admin" size="sm" isLoading={isSaving}>
-                {rateModal.id === null ? "Add Tax Rate" : "Save Changes"}
+                {rateModal.id === null ? "Add tax rate" : "Save changes"}
               </Button>
             </div>
           </form>
         </ModalShell>)}
 
-      {municipalityRateModal && (<ModalShell title={municipalityRateModal.id === null ? "Add Municipality Rate" : "Edit Municipality Rate"} onClose={() => setMunicipalityRateModal(null)}>
+      {municipalityRateModal && (<ModalShell title={municipalityRateModal.id === null ? "Add municipality rate" : "Edit municipality rate"} onClose={() => setMunicipalityRateModal(null)}>
           <form onSubmit={(e) => {
                 e.preventDefault();
                 saveMunicipalityRate();
@@ -631,7 +628,7 @@ export default function ShippingTaxSettingsPage() {
                 Cancel
               </Button>
               <Button type="submit" variant="admin" size="sm" isLoading={isSaving}>
-                {municipalityRateModal.id === null ? "Add Municipality Rate" : "Save Changes"}
+                {municipalityRateModal.id === null ? "Add municipality rate" : "Save changes"}
               </Button>
             </div>
           </form>

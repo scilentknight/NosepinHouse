@@ -39,8 +39,8 @@ export default async function EditMaterialPage({ params, }) {
           <ArrowLeft className="h-4 w-4"/>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-            Edit Material: {material.name}
+          <h1 className="text-2xl font-semibold text-gray-900">
+            Edit material: {material.name}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
             Update material properties and purity/grade specifications.

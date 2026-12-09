@@ -72,11 +72,11 @@ export default function AdminProfilePage() {
     if (isLoading)
         return <p className="text-sm text-gray-500">Loading...</p>;
     return (<div className="mx-auto max-w-xl">
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">Your Profile</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Your profile</h1>
       <p className="mt-1 text-sm text-gray-500">Update your admin account details.</p>
 
       <form onSubmit={handleSaveProfile} className="mt-6 flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Profile Info</h2>
+        <h2 className="text-xs font-semibold text-slate-500">Profile info</h2>
         <ImageUpload label="Profile photo" value={image} onChange={setImage} folder="avatars" size="lg"/>
         <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} required/>
         <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required/>
@@ -88,7 +88,7 @@ export default function AdminProfilePage() {
       </form>
 
       <form onSubmit={handleChangePassword} className="mt-6 flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Change Password</h2>
+        <h2 className="text-xs font-semibold text-slate-500">Change password</h2>
         <Input label="Current password" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required/>
         <Input label="New password" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required/>
         <Input label="Confirm new password" type="password" value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} required/>

@@ -82,15 +82,15 @@ export function MaterialsListClient({ initialMaterials }) {
         <SearchInput value={search} onChange={setSearch} placeholder="Search material, code, or purity..." className="w-full sm:w-64"/>
 
         <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100">
-          <option value="ALL">All Material Types</option>
-          <option value="PRECIOUS_METAL">Precious Metal</option>
+          <option value="ALL">All material types</option>
+          <option value="PRECIOUS_METAL">Precious metal</option>
           <option value="DIAMOND">Diamond</option>
           <option value="GEMSTONE">Gemstone</option>
           <option value="OTHER">Other</option>
         </select>
 
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100">
-          <option value="ALL">All Status</option>
+          <option value="ALL">All status</option>
           <option value="ACTIVE">Active</option>
           <option value="INACTIVE">Inactive</option>
         </select>
@@ -100,13 +100,13 @@ export function MaterialsListClient({ initialMaterials }) {
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-soft">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <thead className="border-b border-gray-100 bg-gray-50 text-xs text-gray-500">
               <tr>
                 <th className="px-4 py-3">Material</th>
                 <th className="px-4 py-3">Code</th>
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3">Unit</th>
-                <th className="px-4 py-3">Purities / Grades</th>
+                <th className="px-4 py-3">Purities / grades</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>

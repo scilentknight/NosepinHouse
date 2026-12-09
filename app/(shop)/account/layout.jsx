@@ -6,7 +6,7 @@ export default function AccountLayout({ children }) {
           My Account
         </Link>
         <Link href="/account/orders" className="shrink-0 whitespace-nowrap px-3 py-2 hover:text-primary-600">
-          My Orders
+          My orders
         </Link>
         <Link href="/account/addresses" className="shrink-0 whitespace-nowrap px-3 py-2 hover:text-primary-600">
           My Addresses

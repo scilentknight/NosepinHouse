@@ -7,7 +7,6 @@ import {
   Clock3,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
   Send,
 } from "lucide-react";
@@ -46,7 +45,8 @@ export default function ContactPage() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Failed to send your message.");
+        const details = result.errors ? Object.values(result.errors).flat().join(" ") : "";
+        throw new Error(details || result.message || "Failed to send your message.");
       }
 
       setFeedback({
@@ -71,15 +71,15 @@ export default function ContactPage() {
         <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-secondary-400/20" />
         <div className="absolute -bottom-48 -left-40 h-[500px] w-[500px] rounded-full border border-secondary-400/10" />
 
-        <div className="relative mx-auto max-w-7xl px-6 py-24 text-center sm:px-8 sm:py-28 lg:px-12">
-          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.35em] text-secondary-300">
-            Get In Touch
+        <div className="relative mx-auto max-w-7xl px-6 py-14 text-center sm:px-8 sm:py-16 lg:px-12">
+          <p className="mb-5 text-xs font-semibold text-secondary-300">
+            Get in touch
           </p>
 
           <h1 className="font-serif text-5xl leading-tight text-white sm:text-6xl lg:text-7xl">
             We would love to
-            <span className="block italic text-secondary-300">
-              hear from you.
+            <span className="block text-secondary-300">
+              hear from you
             </span>
           </h1>
 
@@ -91,25 +91,25 @@ export default function ContactPage() {
       </section>
 
       {/* Contact Information + Form */}
-      <section className="bg-background py-20 sm:py-28">
+      <section className="bg-background py-12 sm:py-16">
         <div className="mx-auto grid max-w-7xl gap-12 px-6 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20 lg:px-12">
           {/* Contact Details */}
           <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-secondary-600">
+            <p className="mb-4 text-xs font-semibold text-secondary-600">
               Contact NOSEPINHOUSE
             </p>
 
             <h2 className="font-serif text-4xl leading-tight text-primary-800 sm:text-5xl">
               Let&apos;s start a
-              <span className="block italic text-secondary-600">
-                conversation.
+              <span className="block text-secondary-600">
+                conversation
               </span>
             </h2>
 
             <p className="mt-6 max-w-lg leading-8 text-primary-700/70">
               Whether you need help choosing the perfect jewellery, have a
               question about an order, or simply want to say hello, we are
-              always happy to hear from you.
+              always happy to hear from you
             </p>
 
             <div className="mt-10 space-y-7">
@@ -123,7 +123,7 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-secondary-600">
+                  <p className="text-xs font-semiboldst text-secondary-600">
                     Phone
                   </p>
 
@@ -143,7 +143,7 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-secondary-600">
+                  <p className="text-xs font-semiboldst text-secondary-600">
                     Email
                   </p>
 
@@ -165,7 +165,7 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-widest text-secondary-600">
+                    <p className="text-xs font-semiboldst text-secondary-600">
                       Location
                     </p>
 
@@ -183,7 +183,7 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-secondary-600">
+                  <p className="text-xs font-semiboldst text-secondary-600">
                     Customer Support
                   </p>
 
@@ -198,7 +198,7 @@ export default function ContactPage() {
 
             {/* Social */}
             <div className="mt-10 border-t border-primary-200/70 pt-8">
-              <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-secondary-600">
+              <p className="mb-4 text-xs font-semiboldst text-secondary-600">
                 Follow NOSEPINHOUSE
               </p>
 
@@ -242,8 +242,8 @@ export default function ContactPage() {
           {/* Contact Form */}
           <div className="rounded-sm border border-secondary-200/70 bg-white p-6 shadow-soft sm:p-9 lg:p-10">
             <div className="mb-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-secondary-600">
-                Send Us A Message
+              <p className="text-xs font-semibold text-secondary-600">
+                Send us a message
               </p>
 
               <h2 className="mt-3 font-serif text-3xl text-primary-800 sm:text-4xl">
@@ -388,46 +388,17 @@ export default function ContactPage() {
       </section>
 
       {/* Quick Help */}
-      <section className="bg-primary-50 py-20 sm:py-24">
+      <section className="bg-primary-50 py-12 sm:py-14">
         <div className="mx-auto max-w-7xl px-6 text-center sm:px-8 lg:px-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-secondary-600">
-            Need Help With Something Specific?
+          <p className="text-xs font-semibold text-secondary-600">
+            Need help with something specific?
           </p>
 
           <h2 className="mt-3 font-serif text-4xl text-primary-800 sm:text-5xl">
             We&apos;re here for you.
           </h2>
 
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {/* FAQ */}
-            <Link
-              href="/faq"
-              className="group border border-secondary-200/70 bg-background p-8 text-left transition-all hover:-translate-y-1 hover:shadow-soft-lg"
-            >
-              <MessageCircle
-                size={27}
-                strokeWidth={1.5}
-                className="text-secondary-600"
-              />
-
-              <h3 className="mt-6 font-serif text-2xl text-primary-800">
-                Frequently Asked Questions
-              </h3>
-
-              <p className="mt-3 text-sm leading-7 text-primary-700/65">
-                Find quick answers to common questions about orders, products,
-                delivery, and more.
-              </p>
-
-              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-secondary-600">
-                Visit FAQ
-                <ArrowRight
-                  size={16}
-                  className="transition-transform group-hover:translate-x-1"
-                />
-              </span>
-            </Link>
-
+          <div className="mx-auto mt-12 grid max-w-3xl gap-5 md:grid-cols-2">
             {/* Shop */}
             <Link
               href="/jewellery"
@@ -486,15 +457,15 @@ export default function ContactPage() {
       </section>
 
       {/* Bottom CTA */}
-      <section className="bg-background px-6 py-24 text-center sm:px-8 sm:py-28">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-secondary-600">
+      <section className="bg-background px-6 py-14 text-center sm:px-8 sm:py-16">
+        <p className="mb-4 text-xs font-semibold text-secondary-600">
           NOSEPINHOUSE
         </p>
 
         <h2 className="mx-auto max-w-2xl font-serif text-4xl leading-tight text-primary-800 sm:text-5xl">
           Beautiful jewellery.
-          <span className="block italic text-secondary-600">
-            Personal stories.
+          <span className="block text-secondary-600">
+            Personal stories
           </span>
         </h2>
 

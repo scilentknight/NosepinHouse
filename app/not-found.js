@@ -36,7 +36,7 @@ export default function NotFound() {
         </h2>
 
         <p className="text-gray-600 max-w-md mx-auto mb-10 font-light text-lg">
-          We can't seem to find the page you're looking for. It might have been
+          We can&apos;t seem to find the page you&apos;re looking for. It might have been
           removed, had its name changed, or is temporarily unavailable.
         </p>
 

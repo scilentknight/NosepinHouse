@@ -1,42 +1,34 @@
+import { config } from "@/lib/config/env";
+import { buildRecommendationConfig, RecommendationCache } from "@/lib/recommendation";
 import RecommendationRepository from "./repositories/RecommendationRepository.js";
-import ContentBasedFilteringService from "./services/ContentBasedFilteringService.js";
-import CollaborativeFilteringService from "./services/CollaborativeFilteringService.js";
-import HybridRecommendationService from "./services/HybridRecommendationService.js";
-import InteractionTrackingService from "./services/InteractionTrackingService.js";
-import RecommendationAnalyticsService from "./services/RecommendationAnalyticsService.js";
+import RecommendationService from "./services/RecommendationService.js";
 import RecommendationController from "./controllers/RecommendationController.js";
 
-// Instantiate singletons via constructor Dependency Injection
-const recommendationRepository = new RecommendationRepository();
-const cbfService = new ContentBasedFilteringService();
-const cfService = new CollaborativeFilteringService();
+const recommendationConfig = buildRecommendationConfig({
+  alpha: config.recommendation.alpha,
+  interactionWeights: config.recommendation.weights,
+  similarityTopK: config.recommendation.similarityTopK,
+  cacheTtlSeconds: config.recommendation.cacheTtlSeconds,
+  halfLifeDays: config.recommendation.interactionHalfLifeDays,
+});
 
-const hybridRecommendationService = new HybridRecommendationService(
-  recommendationRepository,
-  cbfService,
-  cfService
-);
+// One instance per server process (globalThis survives dev hot-reloads and separate route bundles).
+const globalKey = Symbol.for("nosepinhouse.recommendationService");
+const recommendationService =
+  globalThis[globalKey] ??
+  (globalThis[globalKey] = new RecommendationService({
+    repository: new RecommendationRepository(),
+    config: recommendationConfig,
+    cache: new RecommendationCache({ ttlSeconds: recommendationConfig.cacheTtlSeconds, maxEntries: 8 }),
+  }));
 
-const interactionTrackingService = new InteractionTrackingService(
-  recommendationRepository
-);
+const recommendationController = new RecommendationController(recommendationService);
 
-const recommendationAnalyticsService = new RecommendationAnalyticsService(
-  recommendationRepository
-);
-
-const recommendationController = new RecommendationController(
-  hybridRecommendationService,
-  interactionTrackingService,
-  recommendationAnalyticsService
-);
-
-export {
-  recommendationRepository,
-  cbfService,
-  cfService,
-  hybridRecommendationService,
-  interactionTrackingService,
-  recommendationAnalyticsService,
-  recommendationController,
+/** Server-side event recording for cart / wishlist / checkout / review services (never throws). */
+const interactionTrackingService = {
+  trackEvent(event) {
+    return recommendationService.trackEvent(event, { trusted: true });
+  },
 };
+
+export { recommendationConfig, recommendationService, recommendationController, interactionTrackingService };

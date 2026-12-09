@@ -1,8 +1,28 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Coins, History, Save, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Coins, History, Info, RefreshCw, Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { extractKarat } from "@/lib/jewellery/rate-calculator";
+const formatNpr = (v) => Number(v).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const localTime = (iso) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kathmandu" });
+
+/** The live FENEGOSIDA rate under the base-rate field, with a button to put it back after editing. */
+function MarketHint({ quote, error, unit, current, onUse }) {
+    if (error && !quote) return <p className="mt-1 text-xs text-amber-700">{error}</p>;
+    if (!quote) return null;
+    if (!quote.available) return <p className="mt-1 text-xs text-gray-500">{quote.reason}</p>;
+    const inUse = current?.basePurityId === quote.purityId && Number(current?.baseRate) === quote.rate;
+    const change = quote.previousRate ? quote.rate - quote.previousRate : null;
+    return (<p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
+      <span>
+        FENEGOSIDA {quote.publishedDate}: NPR {formatNpr(quote.rate)} / {unit.toLowerCase()} ({quote.purityName})
+        {change !== null && change !== 0 && <span className={change > 0 ? "text-emerald-700" : "text-rose-700"}> {change > 0 ? "+" : "−"}{formatNpr(Math.abs(change))} vs previous</span>}
+        {" "}&middot; {localTime(quote.publishedAt)}
+      </span>
+      {!inUse && <button type="button" onClick={() => onUse(quote)} className="font-medium text-gray-900 underline underline-offset-2 hover:text-gray-700">Use this rate</button>}
+    </p>);
+}
+
 export function MaterialRateManager() {
     const [materialSummaries, setMaterialSummaries] = useState([]);
     const [inputStates, setInputStates] = useState({});
@@ -11,41 +31,63 @@ export function MaterialRateManager() {
     const [loading, setLoading] = useState(true);
     const [savingMaterialId, setSavingMaterialId] = useState(null);
     const [message, setMessage] = useState(null);
+    // Live FENEGOSIDA rates: { items: [{ materialId, available, rate, purityId, ... }], error? }
+    const [market, setMarket] = useState(null);
+    const [applyingMarket, setApplyingMarket] = useState(false);
     const todayStr = new Date().toISOString().split("T")[0];
     const maxDate = new Date();
     maxDate.setDate(maxDate.getDate() + 30);
     const maxDateStr = maxDate.toISOString().split("T")[0];
-    useEffect(() => {
-        loadData();
+    // Fetching is kept free of state updates so the effect below only sets state in callbacks.
+    const fetchRates = useCallback(async () => {
+        const [todayRes, historyRes] = await Promise.all([
+            fetch("/api/admin/material-rates", { cache: "no-store" }),
+            fetch("/api/admin/material-rates?history=true", { cache: "no-store" }),
+        ]);
+        const todayJson = await todayRes.json();
+        const historyJson = await historyRes.json();
+        // The live rate is only a suggestion: if FENEGOSIDA is unreachable the page still works.
+        const marketJson = await fetch("/api/admin/material-rates/market", { cache: "no-store" })
+            .then((r) => r.json())
+            .catch(() => null);
+        return { summaries: todayJson.data ?? [], history: historyJson.data ?? [], market: marketJson?.data ?? null };
     }, []);
+    const applyRates = useCallback(({ summaries, history, market: live }) => {
+        setMaterialSummaries(summaries);
+        setHistoryRecords(history);
+        setMarket(live);
+        const initialInputs = {};
+        for (const mat of summaries) {
+            const basePurity = mat.purities.find((p) => p.code.toUpperCase() === "24K" || p.name.includes("24K")) ||
+                mat.purities.find((p) => p.code.includes("999")) ||
+                mat.purities[0];
+            // A rate saved for today wins; otherwise start from the live market rate, which stays editable.
+            const savedToday = mat.baseRateRecord && String(mat.baseRateRecord.rateDate).slice(0, 10) === todayStr;
+            const quote = live?.items?.find((q) => q.materialId === mat.materialId && q.available);
+            const useQuote = !savedToday && quote;
+            initialInputs[mat.materialId] = {
+                basePurityId: useQuote ? quote.purityId : mat.baseRateRecord?.purityId || basePurity?.id || "",
+                baseRate: useQuote ? String(quote.rate) : mat.baseRateRecord?.rate ? String(mat.baseRateRecord.rate) : "",
+                rateDate: todayStr,
+                notes: useQuote ? "FENEGOSIDA rate" : mat.baseRateRecord?.notes || "",
+            };
+        }
+        setInputStates(initialInputs);
+    }, [todayStr]);
+    useEffect(() => {
+        let active = true;
+        fetchRates()
+            .then((data) => active && applyRates(data))
+            .catch((error) => console.error("Failed to load material rates", error))
+            .finally(() => active && setLoading(false));
+        return () => {
+            active = false;
+        };
+    }, [fetchRates, applyRates]);
     async function loadData() {
+        setLoading(true);
         try {
-            setLoading(true);
-            const [todayRes, historyRes] = await Promise.all([
-                fetch("/api/admin/material-rates", { cache: "no-store" }),
-                fetch("/api/admin/material-rates?history=true", { cache: "no-store" }),
-            ]);
-            const todayJson = await todayRes.json();
-            const historyJson = await historyRes.json();
-            const summaries = todayJson.data ?? [];
-            const history = historyJson.data ?? [];
-            setMaterialSummaries(summaries);
-            setHistoryRecords(history);
-            const initialInputs = {};
-            for (const mat of summaries) {
-                const basePurity = mat.purities.find((p) => p.code.toUpperCase() === "24K" || p.name.includes("24K")) ||
-                    mat.purities.find((p) => p.code.includes("999")) ||
-                    mat.purities[0];
-                initialInputs[mat.materialId] = {
-                    basePurityId: mat.baseRateRecord?.purityId || basePurity?.id || "",
-                    baseRate: mat.baseRateRecord?.rate
-                        ? String(mat.baseRateRecord.rate)
-                        : "",
-                    rateDate: todayStr,
-                    notes: mat.baseRateRecord?.notes || "",
-                };
-            }
-            setInputStates(initialInputs);
+            applyRates(await fetchRates());
         }
         catch (error) {
             console.error("Failed to load material rates", error);
@@ -85,6 +127,31 @@ export function MaterialRateManager() {
             return (Math.round(baseRate * (targetPurity.fineness / basePurity.fineness) * 10000) / 10000);
         }
         return baseRate;
+    }
+    function applyMarketQuote(materialId, quote) {
+        setInputStates((prev) => ({
+            ...prev,
+            [materialId]: { ...prev[materialId], basePurityId: quote.purityId, baseRate: String(quote.rate), notes: "FENEGOSIDA rate" },
+        }));
+    }
+    async function applyMarketNow() {
+        setApplyingMarket(true);
+        setMessage(null);
+        try {
+            const response = await fetch("/api/admin/material-rates/market", { method: "POST" });
+            const json = await response.json();
+            if (!response.ok) throw new Error(json.message || "Could not update from FENEGOSIDA");
+            const notes = (json.data?.results ?? []).filter((r) => r.status === "held" || r.status === "kept");
+            const extra = notes.map((r) => `${r.material}: ${r.reason}`).join(" ");
+            setMessage({ type: "success", text: [json.message, extra].filter(Boolean).join(" ") });
+            await loadData();
+        }
+        catch (error) {
+            setMessage({ type: "error", text: error instanceof Error ? error.message : "Could not update from FENEGOSIDA" });
+        }
+        finally {
+            setApplyingMarket(false);
+        }
     }
     async function saveBaseRate(materialId) {
         const input = inputStates[materialId];
@@ -138,7 +205,7 @@ export function MaterialRateManager() {
     }
     if (loading) {
         return (<p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500 shadow-soft">
-        Loading material rate system...
+        Loading material rates…
       </p>);
     }
     return (<div className="space-y-6">
@@ -147,21 +214,25 @@ export function MaterialRateManager() {
         <div className="flex gap-2">
           <Button type="button" variant={activeTab === "today" ? "admin" : "adminOutline"} size="sm" onClick={() => setActiveTab("today")}>
             <Coins className="h-4 w-4"/>
-            Today's Base Rates
+            Today&apos;s base rates
           </Button>
           <Button type="button" variant={activeTab === "history" ? "admin" : "adminOutline"} size="sm" onClick={() => setActiveTab("history")}>
             <History className="h-4 w-4"/>
-            Rate History ({historyRecords.length})
+            Rate history ({historyRecords.length})
           </Button>
         </div>
+        <Button type="button" variant="adminOutline" size="sm" isLoading={applyingMarket} onClick={applyMarketNow} title="Save the FENEGOSIDA gold and silver rates for today now. Rates you entered by hand today are kept.">
+          <RefreshCw className="h-4 w-4"/>
+          Update from FENEGOSIDA
+        </Button>
       </div>
 
       {/* Precious metals rate notice */}
       <div className="rounded-xl border border-amber-200/60 bg-amber-50/50 p-4 text-xs text-amber-900 flex items-start gap-3">
-        <Sparkles className="h-5 w-5 text-amber-600 shrink-0 mt-0.5"/>
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden/>
         <div className="space-y-1">
           <p className="font-semibold text-amber-900">
-            Precious Metals Market Rates Only
+            Daily rates apply to gold and silver only
           </p>
           <p className="text-amber-800/90 leading-relaxed">
             Market rates are configured exclusively for precious metals (Gold, Silver). Non-precious materials (Diamonds, Pearls, Rubies, Gemstones) do not require daily market rates because their gross price and discount percentage are configured directly during product creation.
@@ -193,14 +264,14 @@ export function MaterialRateManager() {
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
                     <div>
                       <div className="flex items-center gap-3">
-                        <h2 className="text-lg font-bold text-gray-900">
+                        <h2 className="text-lg font-semibold text-gray-900">
                           {mat.materialName}
                         </h2>
-                        <span className="rounded-md bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700 uppercase">
+                        <span className="rounded-md bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700">
                           {mat.type.replace("_", " ")}
                         </span>
                         <span className="text-xs text-gray-500">
-                          Unit: Per {mat.unit.toLowerCase()}
+                          Unit: per {mat.unit.toLowerCase()}
                         </span>
                       </div>
                       <p className="text-xs text-gray-500 mt-1">
@@ -211,8 +282,7 @@ export function MaterialRateManager() {
 
                     {mat.baseRateRecord && (<div className="text-right">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
-                          <Sparkles className="h-3.5 w-3.5 text-emerald-600"/>
-                          Active Base: {mat.baseRateRecord.purity.name} = NPR{" "}
+                                                    Active base: {mat.baseRateRecord.purity.name} = NPR{" "}
                           {mat.baseRateRecord.rate.toLocaleString()} /{" "}
                           {mat.unit.toLowerCase()}
                         </span>
@@ -224,10 +294,10 @@ export function MaterialRateManager() {
                   </div>
 
                   {/* Input controls */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 items-end bg-gray-50/70 p-4 rounded-xl border border-gray-100">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 items-start bg-gray-50/70 p-4 rounded-xl border border-gray-100">
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Base Purity *
+                        Base purity *
                       </label>
                       <select value={input.basePurityId} onChange={(e) => handleInputChange(mat.materialId, "basePurityId", e.target.value)} className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100">
                         {mat.purities.map((p) => (<option key={p.id} value={p.id}>
@@ -238,14 +308,15 @@ export function MaterialRateManager() {
 
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Daily Base Rate (NPR) *
+                        Daily base rate (NPR) *
                       </label>
                       <input type="number" min="0" step="0.01" value={input.baseRate} onChange={(e) => handleInputChange(mat.materialId, "baseRate", e.target.value)} placeholder="e.g. 24000" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100"/>
+                      <MarketHint quote={market?.items?.find((q) => q.materialId === mat.materialId)} error={market?.error} unit={mat.unit} current={input} onUse={(q) => applyMarketQuote(mat.materialId, q)}/>
                     </div>
 
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Effective Date
+                        Effective date
                       </label>
                       <div className="relative">
                         <input type="date" min={todayStr} max={maxDateStr} value={input.rateDate} onChange={(e) => handleInputChange(mat.materialId, "rateDate", e.target.value)} className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100"/>
@@ -254,32 +325,33 @@ export function MaterialRateManager() {
 
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Notes (Optional)
+                        Notes (optional)
                       </label>
                       <input type="text" value={input.notes} onChange={(e) => handleInputChange(mat.materialId, "notes", e.target.value)} placeholder="Market rate note" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100"/>
                     </div>
 
-                    <div>
+                    {/* Spacer matches the field labels so the button lines up with the inputs. */}
+                    <div className="sm:pt-5">
                       <Button type="button" variant="admin" size="sm" isLoading={isSaving} onClick={() => saveBaseRate(mat.materialId)} className="w-full">
                         <Save className="h-4 w-4"/>
-                        Save Base Rate
+                        Save base rate
                       </Button>
                     </div>
                   </div>
 
                   {/* Derived Purity Table */}
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">
-                      Auto-Derived Purity Rates
+                    <h3 className="text-xs font-semibold text-gray-500 mb-2">
+                      Auto-derived purity rates
                     </h3>
                     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-soft">
                       <table className="w-full text-left text-sm">
-                        <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                        <thead className="border-b border-gray-100 bg-gray-50 text-xs text-gray-500">
                           <tr>
-                            <th className="px-4 py-3">Purity / Grade</th>
+                            <th className="px-4 py-3">Purity / grade</th>
                             <th className="px-4 py-3">Code</th>
                             <th className="px-4 py-3">Fineness</th>
-                            <th className="px-4 py-3">Rate Type</th>
+                            <th className="px-4 py-3">Rate type</th>
                             <th className="px-4 py-3 text-right">
                               Calculated Rate (NPR / {mat.unit.toLowerCase()})
                             </th>
@@ -297,7 +369,7 @@ export function MaterialRateManager() {
                                     <span className="font-medium text-gray-900">
                                       {purity.name}
                                     </span>
-                                    {isBase && (<span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200">
+                                    {isBase && (<span className="rounded bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200">
                                         BASE PURITY
                                       </span>)}
                                   </div>
@@ -312,9 +384,9 @@ export function MaterialRateManager() {
                                 </td>
                                 <td className="px-4 py-3 text-xs">
                                   {isBase ? (<span className="text-amber-700 font-medium">
-                                      User Base Rate
+                                      User base rate
                                     </span>) : (<span className="text-emerald-700 font-medium">
-                                      Derived Automatically
+                                      Derived automatically
                                     </span>)}
                                 </td>
                                 <td className="px-4 py-3 text-right font-semibold text-gray-900">
@@ -338,14 +410,14 @@ export function MaterialRateManager() {
       {activeTab === "history" && (<div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-soft">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+              <thead className="border-b border-gray-100 bg-gray-50 text-xs text-gray-500">
                 <tr>
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Material</th>
-                  <th className="px-4 py-3">Purity / Grade</th>
-                  <th className="px-4 py-3 text-right">Base Rate</th>
+                  <th className="px-4 py-3">Purity / grade</th>
+                  <th className="px-4 py-3 text-right">Base rate</th>
                   <th className="px-4 py-3">Unit</th>
-                  <th className="px-4 py-3">Record Type</th>
+                  <th className="px-4 py-3">Record type</th>
                   <th className="px-4 py-3">Notes</th>
                 </tr>
               </thead>
@@ -366,7 +438,7 @@ export function MaterialRateManager() {
                           <span className="text-gray-900 font-medium">
                             {r.purity.name}
                           </span>
-                          {r.isBaseRate && (<span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                          {r.isBaseRate && (<span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">
                               BASE
                             </span>)}
                         </div>
@@ -378,7 +450,7 @@ export function MaterialRateManager() {
                         Per {r.unit.toLowerCase()}
                       </td>
                       <td className="px-4 py-3.5 text-xs text-gray-500">
-                        {r.isBaseRate ? "Daily Base Rate" : "Purity Specific"}
+                        {r.isBaseRate ? "Daily base rate" : "Purity specific"}
                       </td>
                       <td className="px-4 py-3.5 text-gray-500">
                         {r.notes || "—"}

@@ -264,13 +264,13 @@ export default async function ProductPage({ params, searchParams, }) {
         ====================================================== */}
 
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-        <Link href="/shop" className="hover:text-primary-600">
-          Shop
+        <Link href="/jewellery" className="hover:text-primary-600">
+          Jewellery
         </Link>
 
         <span className="text-gray-300">/</span>
 
-        <Link href={`/shop?category=${product.category.slug}`} className="hover:text-primary-600">
+        <Link href={`/jewellery?category=${product.category.slug}`} className="hover:text-primary-600">
           {product.category.name}
         </Link>
 
@@ -301,7 +301,7 @@ export default async function ProductPage({ params, searchParams, }) {
 
           {/* CATEGORY + SHARE */}
           <div className="flex items-center gap-3">
-            <span className="inline-block rounded-full bg-accent-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-700">
+            <span className="inline-block rounded-full bg-accent-50 px-3 py-1 text-xs font-semibold text-accent-700">
               {product.category.name}
             </span>
 
@@ -312,7 +312,7 @@ export default async function ProductPage({ params, searchParams, }) {
             PRODUCT NAME
         ================================================== */}
 
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-gray-900">
+          <h1 className="mt-3 text-3xl font-semibold text-gray-900">
             {product.name}
           </h1>
 
@@ -365,7 +365,7 @@ export default async function ProductPage({ params, searchParams, }) {
                   </div>
 
                   {discountedCustomerPrice !== null && (<div className="text-right">
-                      <p className="text-lg font-bold text-green-700">
+                      <p className="text-lg font-semibold text-green-700">
                         Rs.{" "}
                         {discountedCustomerPrice.toLocaleString("en-IN", {
                     maximumFractionDigits: 2,
@@ -399,8 +399,8 @@ export default async function ProductPage({ params, searchParams, }) {
             REVIEWS
         ====================================================== */}
 
-      <section className="mt-16 border-t border-gray-100 pt-10">
-        <h2 className="text-xl font-bold tracking-tight text-gray-900">
+      <section className="mt-10 border-t border-gray-100 pt-8">
+        <h2 className="text-xl font-semibold text-gray-900">
           Customer Reviews{" "}
           {product.reviews.length > 0 && `(${product.reviews.length})`}
         </h2>
@@ -448,7 +448,7 @@ export default async function ProductPage({ params, searchParams, }) {
         <p className="mt-4 text-xs text-gray-400">
           Purchased this item? You can leave a review from a delivered order in{" "}
           <Link href="/account/orders" className="text-primary-600 hover:underline">
-            My Orders
+            My orders
           </Link>
           .
         </p>

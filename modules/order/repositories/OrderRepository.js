@@ -4,6 +4,22 @@ const VALID_STATUSES = ["PROCESSING", "SHIPPED", "DELIVERED", "RETURNED", "CANCE
 const VALID_PAYMENT_STATUSES = ["PENDING", "PAID", "FAILED"];
 const VALID_PAYMENT_METHODS = ["COD", "ONLINE"];
 
+/** Puts items back on the shelf and writes the matching stock-ledger rows (inside a transaction). */
+async function restock(tx, items, reason, reference) {
+  const movements = [];
+  for (const item of items) {
+    if (item.variantId) {
+      await tx.productVariant.update({ where: { id: item.variantId }, data: { stockQuantity: { increment: item.quantity } } });
+    } else if (item.productId) {
+      await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
+    }
+    if (item.productId) {
+      movements.push({ productId: item.productId, variantId: item.variantId ?? null, change: item.quantity, reason, reference });
+    }
+  }
+  if (movements.length) await tx.inventoryMovement.createMany({ data: movements });
+}
+
 export default class OrderRepository {
   async findManyAdmin({ status, paymentStatus, paymentMethod, from, to, search, page, pageSize }) {
     const where = {
@@ -94,31 +110,13 @@ export default class OrderRepository {
     return prisma.order.update({ where: { id }, data });
   }
 
-  async findAdminUsers() {
-    return prisma.user.findMany({ where: { role: "ADMIN" }, select: { id: true } });
-  }
-
   async updateStatusWithHistory(id, data, historyNote, restockItems) {
     return prisma.$transaction(async (tx) => {
       await tx.order.update({ where: { id }, data });
       await tx.orderStatusHistory.create({
         data: { orderId: id, status: data.status, note: historyNote ?? null },
       });
-      if (restockItems && restockItems.length > 0) {
-        for (const item of restockItems) {
-          if (item.variantId) {
-            await tx.productVariant.update({
-              where: { id: item.variantId },
-              data: { stockQuantity: { increment: item.quantity } },
-            });
-          } else if (item.productId) {
-            await tx.product.update({
-              where: { id: item.productId },
-              data: { stock: { increment: item.quantity } },
-            });
-          }
-        }
-      }
+      if (restockItems && restockItems.length > 0) await restock(tx, restockItems, "CANCELLATION", `order:${id}`);
     });
   }
 
@@ -146,19 +144,7 @@ export default class OrderRepository {
         where: { id },
         data: { status: "CANCELLED", refunded: paymentStatus === "PAID" },
       });
-      for (const item of items) {
-        if (item.variantId) {
-          await tx.productVariant.update({
-            where: { id: item.variantId },
-            data: { stockQuantity: { increment: item.quantity } },
-          });
-        } else if (item.productId) {
-          await tx.product.update({
-            where: { id: item.productId },
-            data: { stock: { increment: item.quantity } },
-          });
-        }
-      }
+      await restock(tx, items, "CANCELLATION", `order:${id}`);
       await tx.orderStatusHistory.create({
         data: { orderId: id, status: "CANCELLED", note },
       });

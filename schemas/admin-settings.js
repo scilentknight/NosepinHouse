@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { zPassword, zName, zEmail } from "@/lib/validation/zodBridge";
 export const emailSettingsSchema = z.object({
     enabled: z.boolean().default(false),
     smtpHost: z.string().max(200).nullable().optional(),
@@ -35,8 +36,8 @@ export const invoiceSettingsSchema = z.object({
     invoicePrefix: z.string().min(1).max(20).default("INV-"),
 });
 export const adminProfileSchema = z.object({
-    name: z.string().min(1, "Name is required").max(150),
-    email: z.string().email("Must be a valid email"),
+    name: zName(),
+    email: zEmail(),
     image: z.string().nullable().optional(),
 });
 export const shippingZoneSchema = z.object({
@@ -61,7 +62,7 @@ export const municipalityShippingRateSchema = z.object({
 export const changePasswordSchema = z
     .object({
     currentPassword: z.string().min(1, "Current password is required"),
-    newPassword: z.string().min(8, "New password must be at least 8 characters"),
+    newPassword: zPassword(),
     confirmNewPassword: z.string(),
 })
     .refine((data) => data.newPassword === data.confirmNewPassword, {

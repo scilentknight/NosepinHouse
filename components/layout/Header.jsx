@@ -84,25 +84,23 @@ function SearchBox({
   const containerRef = useRef(null);
 
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [suggestions, setSuggestions] = useState([]);
+  // Results remember the term they belong to; "loading" and the visible list are derived.
+  const [results, setResults] = useState({ term: "", items: [] });
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [expandedCategoryIds, setExpandedCategoryIds] = useState(new Set());
 
   const term = value.trim();
+  const loading = term !== "" && results.term !== term;
+  const suggestions = term !== "" && results.term === term ? results.items : [];
 
   /* PRODUCT SEARCH SUGGESTIONS */
 
   useEffect(() => {
     if (!term) {
-      setSuggestions([]);
-      setLoading(false);
       return;
     }
 
     let cancelled = false;
-
-    setLoading(true);
 
     const timeout = setTimeout(async () => {
       try {
@@ -117,17 +115,11 @@ function SearchBox({
         const data = await response.json();
 
         if (!cancelled) {
-          setSuggestions(
-            data?.success && Array.isArray(data?.data) ? data.data : [],
-          );
+          setResults({ term, items: data?.success && Array.isArray(data?.data) ? data.data : [] });
         }
       } catch {
         if (!cancelled) {
-          setSuggestions([]);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
+          setResults({ term, items: [] });
         }
       }
     }, 300);
@@ -228,8 +220,7 @@ function SearchBox({
       return (
         <div key={`${id}-${category.slug}`}>
           <div
-            className="
-              flex min-w-0 items-center rounded-md
+            className="flex min-w-0 items-center rounded-md
               transition-colors hover:bg-[#FBF6EE]
             "
           >
@@ -250,10 +241,10 @@ function SearchBox({
               }
               className={`
                 flex h-8 w-8 shrink-0 items-center justify-center
-                rounded-md text-[#8A7C75]
+                rounded-md text-[#6b5a55]
                 ${
                   hasChildren
-                    ? "cursor-pointer hover:bg-[#F3E9C8] hover:text-primary-600"
+                    ? "cursor-pointer hover:bg-[#f3e6d3] hover:text-primary-600"
                     : "cursor-default"
                 }
               `}
@@ -312,21 +303,19 @@ function SearchBox({
           event.preventDefault();
           submitSearch();
         }}
-        className="
-          flex w-full items-center overflow-visible
+        className="flex w-full items-center overflow-visible
           rounded-lg border border-[#E8DDD2] bg-white
         "
       >
         {/* CATEGORY SELECTOR */}
 
         <div className="relative shrink-0 border-r border-[#E8DDD2]">
-          <div className="relative h-full w-[150px] md:w-[175px]">
+          <div className="relative h-full w-[152px] md:w-[176px]">
             <button
               type="button"
               onClick={() => setCategoryOpen((current) => !current)}
               aria-expanded={categoryOpen}
-              className="
-                flex h-full min-h-[42px] w-full items-center
+              className="flex h-full min-h-[42px] w-full items-center
                 justify-between gap-2 bg-transparent pl-3 pr-2
                 text-left text-xs font-medium text-[#4F403B]
                 outline-none md:text-sm
@@ -338,7 +327,7 @@ function SearchBox({
 
               <ChevronDown
                 className={`
-                  h-4 w-4 shrink-0 text-[#8A7C75]
+                  h-4 w-4 shrink-0 text-[#6b5a55]
                   transition-transform
                   ${categoryOpen ? "rotate-180" : ""}
                 `}
@@ -348,8 +337,7 @@ function SearchBox({
 
             {categoryOpen && (
               <div
-                className="
-                  absolute left-0 top-full z-[60] mt-1
+                className="absolute left-0 top-full z-[60] mt-1
                   max-h-[420px] w-[280px] overflow-y-auto
                   overscroll-contain rounded-xl
                   border border-[#E8DDD2] bg-white p-1.5
@@ -403,10 +391,9 @@ function SearchBox({
             }
           }}
           placeholder="Search jewellery..."
-          className="
-            min-w-0 flex-1 bg-transparent px-3 py-2.5
+          className="min-w-0 flex-1 bg-transparent px-3 py-2.5
             text-sm text-[#4F403B] outline-none
-            placeholder:text-[#9A8D86]
+            placeholder:text-[#6b5a55]
           "
         />
 
@@ -415,9 +402,8 @@ function SearchBox({
         <button
           type="submit"
           aria-label="Search"
-          className="
-            flex h-10 w-10 shrink-0 items-center
-            justify-center rounded-r-lg text-[#8A7C75]
+          className="flex h-10 w-10 shrink-0 items-center
+            justify-center rounded-r-lg text-[#6b5a55]
             transition-colors hover:bg-[#FBF6EE]
             hover:text-primary-600
           "
@@ -430,18 +416,17 @@ function SearchBox({
 
       {showDropdown && (
         <div
-          className="
-            absolute left-0 right-0 top-full z-50 mt-2
+          className="absolute left-0 right-0 top-full z-50 mt-2
             overflow-hidden rounded-xl border border-[#E8DDD2]
             bg-white shadow-xl
           "
         >
           {loading ? (
-            <div className="px-4 py-5 text-center text-sm text-[#8A7C75]">
+            <div className="px-4 py-5 text-center text-sm text-[#6b5a55]">
               Searching...
             </div>
           ) : suggestions.length === 0 ? (
-            <div className="px-4 py-5 text-center text-sm text-[#8A7C75]">
+            <div className="px-4 py-5 text-center text-sm text-[#6b5a55]">
               No products found
             </div>
           ) : (
@@ -451,14 +436,12 @@ function SearchBox({
                   key={product.id}
                   type="button"
                   onClick={() => goToProduct(product.slug)}
-                  className="
-                    flex w-full items-center gap-3 px-4 py-3
+                  className="flex w-full items-center gap-3 px-4 py-3
                     text-left transition-colors hover:bg-[#FBF6EE]
                   "
                 >
                   <div
-                    className="
-                      relative h-12 w-12 shrink-0 overflow-hidden
+                    className="relative h-12 w-12 shrink-0 overflow-hidden
                       rounded-md bg-[#FBF6EE]
                     "
                   >
@@ -472,7 +455,7 @@ function SearchBox({
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
-                        <Package className="h-5 w-5 text-[#B49B91]" />
+                        <Package className="h-5 w-5 text-[#6b5a55]" />
                       </div>
                     )}
                   </div>
@@ -483,7 +466,7 @@ function SearchBox({
                     </p>
 
                     <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
-                      <span className="text-xs font-bold text-primary-600">
+                      <span className="text-xs font-semibold text-primary-600">
                         {formatPrice(product.price)}
                       </span>
 
@@ -494,7 +477,7 @@ function SearchBox({
                               {formatPrice(product.compareAtPrice)}
                             </span>
 
-                            <span className="rounded bg-rose-50 px-1 py-0.5 text-[10px] font-bold text-rose-600">
+                            <span className="rounded bg-rose-50 px-1 py-0.5 text-[11px] font-semibold text-rose-600">
                               {product.discountPercent ??
                                 Math.round(
                                   ((product.compareAtPrice - product.price) /
@@ -548,9 +531,8 @@ function MobileCategoryTree({ categories, onNavigate }) {
       return (
         <div key={`${id}-${category.slug}`}>
           <div
-            className="
-              flex items-center rounded-md transition-colors
-              hover:bg-[#F3E9C8]
+            className="flex items-center rounded-md transition-colors
+              hover:bg-[#f3e6d3]
             "
           >
             <button
@@ -571,7 +553,7 @@ function MobileCategoryTree({ categories, onNavigate }) {
               aria-expanded={hasChildren ? expanded : undefined}
               className={`
                 flex h-9 w-9 shrink-0 items-center justify-center
-                rounded-md text-[#8A7C75]
+                rounded-md text-[#6b5a55]
                 ${
                   hasChildren
                     ? "cursor-pointer hover:text-primary-600"
@@ -596,7 +578,7 @@ function MobileCategoryTree({ categories, onNavigate }) {
               className={`
                 min-w-0 flex-1 py-2 pr-3 text-sm
                 transition-colors hover:text-primary-600
-                ${level === 0 ? "font-medium text-[#4F403B]" : "text-[#6F625D]"}
+                ${level === 0 ? "font-medium text-[#4F403B]" : "text-[#6b5a55]"}
               `}
               style={{
                 paddingLeft: `${level * 16 + 4}px`,
@@ -623,7 +605,7 @@ function MobileCategoryTree({ categories, onNavigate }) {
 
 export function Header() {
   const { data: session, status } = useSession();
-  const { totalCount } = useCart();
+  const { totalCount, openCart } = useCart();
   const { totalCount: wishlistCount } = useWishlist();
   const router = useRouter();
 
@@ -682,15 +664,6 @@ export function Header() {
       window.removeEventListener("resize", updateMenuPosition);
       window.removeEventListener("scroll", updateMenuPosition);
     };
-  }, [mobileOpen]);
-
-  /* CLOSE MOBILE SUBMENUS WHEN THE MENU CLOSES */
-
-  useEffect(() => {
-    if (!mobileOpen) {
-      setMobileCategoriesOpen(false);
-      setMobileAccountOpen(false);
-    }
   }, [mobileOpen]);
 
   /* CLOSE DESKTOP PROFILE DROPDOWN WHEN CLICKING OUTSIDE */
@@ -786,7 +759,7 @@ export function Header() {
 
     router.push(query ? `/jewellery?${query}` : "/jewellery");
 
-    setMobileOpen(false);
+    closeMobileMenu();
   }
 
   /* ANNOUNCEMENT SLIDER */
@@ -819,8 +792,11 @@ export function Header() {
 
   /* CLOSE MOBILE MENU */
 
+  // Closing the menu also collapses its submenus, so it always reopens in its initial state.
   function closeMobileMenu() {
     setMobileOpen(false);
+    setMobileCategoriesOpen(false);
+    setMobileAccountOpen(false);
   }
 
   /* =======================================================
@@ -832,8 +808,7 @@ export function Header() {
       {/* ANNOUNCEMENT BAR */}
 
       <div
-        className="
-          relative h-8 overflow-hidden bg-primary-500 py-2
+        className="relative h-8 overflow-hidden bg-primary-500 py-2
           text-center text-xs font-medium tracking-wide text-white
         "
       >
@@ -841,7 +816,7 @@ export function Header() {
           <div
             key={announcement}
             className={`
-              absolute w-full transition-all duration-500 ease-in-out
+              absolute w-full transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
               ${
                 index === currentAnnouncementIndex
                   ? "translate-y-0 opacity-100"
@@ -858,8 +833,7 @@ export function Header() {
 
       <header
         ref={headerRef}
-        className="
-          sticky top-0 z-40 border-b border-[#E8DDD2]
+        className="sticky top-0 z-40 border-b border-[#E8DDD2]
           bg-[#FBF6EE]/95 backdrop-blur
         "
       >
@@ -878,8 +852,7 @@ export function Header() {
                 <Link
                   key={link.id}
                   href={link.href}
-                  className="
-                    text-sm font-medium text-[#4F403B]
+                  className="text-sm font-medium text-[#4F403B]
                     transition-colors hover:text-primary-600
                   "
                 >
@@ -918,12 +891,11 @@ export function Header() {
                 className="relative hidden lg:block"
               >
                 {status === "loading" ? (
-                  <div className="h-9 w-9 animate-pulse rounded-full bg-[#F3E9C8]" />
+                  <div className="h-9 w-9 animate-pulse rounded-full bg-[#f3e6d3]" />
                 ) : session?.user ? (
                   <details className="group relative">
                     <summary
-                      className="
-                        flex cursor-pointer list-none items-center gap-2
+                      className="flex cursor-pointer list-none items-center gap-2
                         rounded-lg px-2 py-2 text-[#4F403B]
                         transition-colors hover:bg-[#FBF6EE]
                       "
@@ -938,8 +910,7 @@ export function Header() {
                         />
                       ) : (
                         <div
-                          className="
-                            flex h-10 w-10 items-center justify-center
+                          className="flex h-10 w-10 items-center justify-center
                             rounded-full bg-[#E8DDD2] text-lg
                             font-semibold uppercase text-[#4F403B]
                           "
@@ -950,16 +921,14 @@ export function Header() {
                     </summary>
 
                     <div
-                      className="
-                        absolute -right-20 top-full z-50 mt-2 w-56
+                      className="absolute -right-20 top-full z-50 mt-2 w-56
                         rounded-xl border border-[#E8DDD2]
                         bg-white p-2 shadow-xl
                       "
                     >
                       <Link
                         href="/account"
-                        className="
-                          flex items-center gap-3 rounded-lg px-3 py-2.5
+                        className="flex items-center gap-3 rounded-lg px-3 py-2.5
                           text-sm text-[#4F403B] hover:bg-[#FBF6EE]
                         "
                       >
@@ -969,8 +938,7 @@ export function Header() {
 
                       <Link
                         href="/account/orders"
-                        className="
-                          flex items-center gap-3 rounded-lg px-3 py-2.5
+                        className="flex items-center gap-3 rounded-lg px-3 py-2.5
                           text-sm text-[#4F403B] hover:bg-[#FBF6EE]
                         "
                       >
@@ -981,8 +949,7 @@ export function Header() {
                       {session.user.role === "ADMIN" && (
                         <Link
                           href="/admin"
-                          className="
-                            flex items-center gap-3 rounded-lg px-3 py-2.5
+                          className="flex items-center gap-3 rounded-lg px-3 py-2.5
                             text-sm text-[#4F403B] hover:bg-[#FBF6EE]
                           "
                         >
@@ -996,8 +963,7 @@ export function Header() {
                       <button
                         type="button"
                         onClick={() => signOut()}
-                        className="
-                          flex w-full items-center gap-3 rounded-lg
+                        className="flex w-full items-center gap-3 rounded-lg
                           px-3 py-2.5 text-left text-sm text-red-600
                           hover:bg-red-50
                         "
@@ -1010,8 +976,7 @@ export function Header() {
                 ) : (
                   <Link
                     href="/login"
-                    className="
-                      flex items-center gap-2 rounded-lg px-2 py-2
+                    className="flex items-center gap-2 rounded-lg px-2 py-2
                       text-sm font-medium text-[#4F403B]
                       hover:bg-[#FBF6EE]
                     "
@@ -1027,8 +992,7 @@ export function Header() {
               <Link
                 href="/wishlist"
                 aria-label="Wishlist"
-                className="
-                  relative flex h-10 w-10 items-center justify-center
+                className="relative flex h-10 w-10 items-center justify-center
                   rounded-lg text-[#4F403B] transition-colors
                   hover:bg-[#FBF6EE] hover:text-primary-600
                 "
@@ -1037,10 +1001,9 @@ export function Header() {
 
                 {wishlistCount > 0 && (
                   <span
-                    className="
-                      absolute right-0 top-0 flex h-5 min-w-5
+                    className="absolute right-0 top-0 flex h-5 min-w-5
                       items-center justify-center rounded-full
-                      bg-primary-600 px-1 text-[10px] font-bold text-white
+                      bg-primary-600 px-1 text-[11px] font-semibold text-white
                     "
                   >
                     {wishlistCount}
@@ -1050,11 +1013,14 @@ export function Header() {
 
               {/* CART */}
 
-              <Link
-                href="/cart"
-                aria-label="Cart"
-                className="
-                  relative flex h-10 w-10 items-center justify-center
+              <button
+                type="button"
+                onClick={() => {
+                  closeMobileMenu();
+                  openCart();
+                }}
+                aria-label={totalCount > 0 ? `Open cart, ${totalCount} items` : "Open cart"}
+                className="relative flex h-10 w-10 items-center justify-center
                   rounded-lg text-[#4F403B] transition-colors
                   hover:bg-[#FBF6EE] hover:text-primary-600
                 "
@@ -1063,26 +1029,24 @@ export function Header() {
 
                 {totalCount > 0 && (
                   <span
-                    className="
-                      absolute right-0 top-0 flex h-5 min-w-5
+                    className="absolute right-0 top-0 flex h-5 min-w-5
                       items-center justify-center rounded-full
-                      bg-primary-600 px-1 text-[10px] font-bold text-white
+                      bg-primary-600 px-1 text-[11px] font-semibold text-white
                     "
                   >
                     {totalCount}
                   </span>
                 )}
-              </Link>
+              </button>
 
               {/* MOBILE MENU BUTTON */}
 
               <button
                 type="button"
-                onClick={() => setMobileOpen((current) => !current)}
+                onClick={() => (mobileOpen ? closeMobileMenu() : setMobileOpen(true))}
                 aria-label={mobileOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileOpen}
-                className="
-                  flex h-10 w-10 items-center justify-center
+                className="flex h-10 w-10 items-center justify-center
                   rounded-lg text-[#4F403B] transition-colors
                   hover:bg-[#FBF6EE] lg:hidden
                 "
@@ -1121,8 +1085,7 @@ export function Header() {
       {mobileOpen && (
         <div
           style={{ top: `${mobileMenuTop}px` }}
-          className="
-            fixed inset-x-0 bottom-0 z-50
+          className="fixed inset-x-0 bottom-0 z-50
             overflow-x-hidden overflow-y-auto overscroll-contain
             border-t border-[#E8DDD2] bg-white
             [scrollbar-gutter:stable]
@@ -1138,10 +1101,9 @@ export function Header() {
                   key={link.id}
                   href={link.href}
                   onClick={closeMobileMenu}
-                  className="
-                    rounded-md px-3 py-2.5 text-sm font-medium
+                  className="rounded-md px-3 py-2.5 text-sm font-medium
                     text-[#4F403B] transition-colors
-                    hover:bg-[#F3E9C8] hover:text-primary-600
+                    hover:bg-[#f3e6d3] hover:text-primary-600
                   "
                 >
                   {link.label}
@@ -1152,7 +1114,7 @@ export function Header() {
             {/* MOBILE ACCOUNT */}
 
             {status === "loading" ? (
-              <div className="px-3 py-3 text-sm text-[#8A7C75]">
+              <div className="px-3 py-3 text-sm text-[#6b5a55]">
                 Loading account...
               </div>
             ) : session?.user ? (
@@ -1161,10 +1123,9 @@ export function Header() {
                   type="button"
                   onClick={() => setMobileAccountOpen((previous) => !previous)}
                   aria-expanded={mobileAccountOpen}
-                  className="
-                    flex w-full items-center justify-between
+                  className="flex w-full items-center justify-between
                     rounded-md px-3 py-3 text-sm font-medium
-                    text-[#4F403B] hover:bg-[#F3E9C8]
+                    text-[#4F403B] hover:bg-[#f3e6d3]
                   "
                 >
                   <span className="flex min-w-0 items-center gap-3">
@@ -1178,8 +1139,7 @@ export function Header() {
                       />
                     ) : (
                       <span
-                        className="
-                          flex h-9 w-9 items-center justify-center
+                        className="flex h-9 w-9 items-center justify-center
                           rounded-full bg-[#E8DDD2] font-semibold
                         "
                       >
@@ -1205,9 +1165,8 @@ export function Header() {
                     <Link
                       href="/account"
                       onClick={closeMobileMenu}
-                      className="
-                        flex items-center gap-3 rounded-md px-3 py-2.5
-                        text-sm text-[#4F403B] hover:bg-[#F3E9C8]
+                      className="flex items-center gap-3 rounded-md px-3 py-2.5
+                        text-sm text-[#4F403B] hover:bg-[#f3e6d3]
                       "
                     >
                       <User className="h-4 w-4" />
@@ -1217,9 +1176,8 @@ export function Header() {
                     <Link
                       href="/account/orders"
                       onClick={closeMobileMenu}
-                      className="
-                        flex items-center gap-3 rounded-md px-3 py-2.5
-                        text-sm text-[#4F403B] hover:bg-[#F3E9C8]
+                      className="flex items-center gap-3 rounded-md px-3 py-2.5
+                        text-sm text-[#4F403B] hover:bg-[#f3e6d3]
                       "
                     >
                       <Package className="h-4 w-4" />
@@ -1230,9 +1188,8 @@ export function Header() {
                       <Link
                         href="/admin"
                         onClick={closeMobileMenu}
-                        className="
-                          flex items-center gap-3 rounded-md px-3 py-2.5
-                          text-sm text-[#4F403B] hover:bg-[#F3E9C8]
+                        className="flex items-center gap-3 rounded-md px-3 py-2.5
+                          text-sm text-[#4F403B] hover:bg-[#f3e6d3]
                         "
                       >
                         <LayoutDashboard className="h-4 w-4" />
@@ -1246,8 +1203,7 @@ export function Header() {
                         closeMobileMenu();
                         signOut();
                       }}
-                      className="
-                        flex w-full items-center gap-3 rounded-md
+                      className="flex w-full items-center gap-3 rounded-md
                         px-3 py-2.5 text-left text-sm text-red-600
                         hover:bg-red-50
                       "
@@ -1262,10 +1218,9 @@ export function Header() {
               <Link
                 href="/login"
                 onClick={closeMobileMenu}
-                className="
-                  mt-1 flex items-center gap-2 rounded-md px-3 py-2.5
+                className="mt-1 flex items-center gap-2 rounded-md px-3 py-2.5
                   text-sm font-medium text-[#4F403B]
-                  hover:bg-[#F3E9C8]
+                  hover:bg-[#f3e6d3]
                 "
               >
                 <User className="h-4 w-4" />
@@ -1280,10 +1235,9 @@ export function Header() {
                 type="button"
                 onClick={() => setMobileCategoriesOpen((current) => !current)}
                 aria-expanded={mobileCategoriesOpen}
-                className="
-                  flex w-full items-center justify-between rounded-md
+                className="flex w-full items-center justify-between rounded-md
                   px-3 py-2.5 text-sm font-medium text-[#4F403B]
-                  transition-colors hover:bg-[#F3E9C8]
+                  transition-colors hover:bg-[#f3e6d3]
                   hover:text-primary-600
                 "
               >
@@ -1291,14 +1245,14 @@ export function Header() {
 
                 <span className="flex items-center gap-2">
                   {categoriesLoading && (
-                    <span className="text-[10px] font-normal text-[#9A8D86]">
+                    <span className="text-[11px] font-normal text-[#6b5a55]">
                       Loading...
                     </span>
                   )}
 
                   <ChevronDown
                     className={`
-                      h-4 w-4 shrink-0 text-[#8A7C75]
+                      h-4 w-4 shrink-0 text-[#6b5a55]
                       transition-transform
                       ${mobileCategoriesOpen ? "rotate-180" : ""}
                     `}
@@ -1309,7 +1263,7 @@ export function Header() {
               {mobileCategoriesOpen && (
                 <>
                   {!categoriesLoading && categories.length === 0 && (
-                    <p className="px-3 py-2 text-xs text-[#8A7C75]">
+                    <p className="px-3 py-2 text-xs text-[#6b5a55]">
                       No categories found
                     </p>
                   )}

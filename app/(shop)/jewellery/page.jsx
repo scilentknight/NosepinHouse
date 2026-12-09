@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/product/ProductCard";
 import { FilterSidebar } from "@/components/shop/FilterSidebar";
+import { SortSelect } from "@/components/shop/SortSelect";
 import { getCurrentUser } from "@/lib/session";
 import { resolveViewerProductPricing } from "@/lib/checkoutCore";
 import { computeDiscountedUnitPrice, computeAutoPv } from "@/lib/pricing";
@@ -401,6 +402,12 @@ export default async function ShopPage({ searchParams }) {
         const qs = next.toString();
         return qs ? `/jewellery?${qs}` : "/jewellery";
     }
+    // One link per sort option, keeping the current filters and going back to page 1.
+    const sortLinks = Object.entries(SORT_OPTIONS).map(([key, opt]) => ({
+        key,
+        label: opt.label,
+        href: withParams({ sort: key === "featured" ? undefined : key, page: undefined }),
+    }));
     // Current category.
     const activeCategory = category
         ? flatCategories.find((c) => c.slug === category)
@@ -408,7 +415,7 @@ export default async function ShopPage({ searchParams }) {
     const allCategoryProductCount = categoryTree.reduce((sum, c) => sum + c.totalProductCount, 0);
     return (<div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Page Title */}
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+      <h1 className="text-3xl font-semibold text-gray-900">
         {search
             ? `Search results for "${search}"`
             : category
@@ -634,13 +641,16 @@ export default async function ShopPage({ searchParams }) {
               {total === 1 ? "" : "s"} found
             </p>
 
-            <div className="flex items-center gap-2 text-sm">
+            {/* Phones and small tablets: a dropdown, since four pills don't fit on one line. */}
+            <div className="md:hidden">
+              <SortSelect value={sortKey} options={sortLinks}/>
+            </div>
+
+            {/* Wider screens: one row of pills. */}
+            <div className="hidden items-center gap-2 text-sm md:flex">
               <span className="text-gray-500">Sort:</span>
 
-              {Object.entries(SORT_OPTIONS).map(([key, opt]) => (<Link key={key} href={withParams({
-                sort: key === "featured" ? undefined : key,
-                page: undefined,
-            })} className={`rounded-full px-3 py-1.5 transition-colors ${sortKey === key
+              {sortLinks.map((opt) => (<Link key={opt.key} href={opt.href} aria-current={sortKey === opt.key ? "true" : undefined} className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${sortKey === opt.key
                 ? "bg-primary-500 text-white"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
                   {opt.label}

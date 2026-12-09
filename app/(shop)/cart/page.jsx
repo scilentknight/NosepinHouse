@@ -59,7 +59,7 @@ export default function CartPage() {
   if (lines.length === 0) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+        <h1 className="text-2xl font-semibold text-gray-900">
           Your cart is empty
         </h1>
 
@@ -86,7 +86,7 @@ export default function CartPage() {
       : 0;
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+      <h1 className="text-3xl font-semibold text-gray-900">
         Shopping Cart
       </h1>
 
@@ -182,7 +182,7 @@ export default function CartPage() {
                               {formatPrice(line.compareAtPrice)}
                             </span>
                             {line.discountPercent && (
-                              <span className="rounded bg-rose-50 px-1 py-0.5 text-[10px] font-bold text-rose-600">
+                              <span className="rounded bg-rose-50 px-1 py-0.5 text-[11px] font-semibold text-rose-600">
                                 {line.discountPercent}% OFF
                               </span>
                             )}
@@ -216,7 +216,7 @@ export default function CartPage() {
                             {formatPrice(line.compareAtPrice)}
                           </span>
                           {line.discountPercent && (
-                            <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-600">
+                            <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[11px] font-semibold text-rose-600">
                               {line.discountPercent}% OFF
                             </span>
                           )}
@@ -345,7 +345,7 @@ export default function CartPage() {
                       {formatPrice(line.price * line.quantity)}
                     </p>
                     {onSale && (
-                      <p className="text-[10px] text-gray-400 line-through">
+                      <p className="text-[11px] text-gray-400 line-through">
                         {formatPrice(line.compareAtPrice * line.quantity)}
                       </p>
                     )}

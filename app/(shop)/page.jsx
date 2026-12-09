@@ -1,168 +1,91 @@
-import Link from "next/link";
-import Image from "next/image";
+import { randomInt } from "node:crypto";
+import { cookies } from "next/headers";
+import { Flame, Eye, ShoppingBag, Clock } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { parseSeed, MAX_SEED } from "@/lib/shuffle";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
+import { CategoryCircles, HeritageProductGrid, TrustStrip } from "@/components/home/HeritageSections";
 import WhyNosepin from "@/components/home/WhyNosepin";
-import BestSellers from "@/components/home/BestSellers";
 import StatsSection from "@/components/home/StatsSection";
 import MarqueeBar from "@/components/home/MarqueeBar";
-import { PromoProductColumns } from "@/components/home/PromoProductColumns";
-import { CategoryGrid } from "@/components/home/CategoryGrid";
-import { getCurrentUser } from "@/lib/session";
-import { resolveViewerProductPricing } from "@/lib/checkoutCore";
-import { computeDiscountedUnitPrice, computeAutoPv } from "@/lib/pricing";
 import { GoogleReviews } from "@/components/home/GoogleReviews";
+import { ProductRail } from "@/components/home/ProductRail";
+import { DiscoverFeed } from "@/components/home/DiscoverFeed";
 import { RecommendedForYou } from "@/components/recommendation/RecommendedForYou";
-import { TrendingSection } from "@/components/recommendation/TrendingSection";
+import { recommendationService } from "@/modules/recommendation";
+import { discoveryFeedService, FEED_INITIAL_SIZE } from "@/modules/product";
+
 const HERO_BANNER_IMAGE = "/images/hero-banner-img.jpeg";
-function mapPromoProduct(p) {
-    return {
-        id: p.id,
-        name: p.name,
-        slug: p.slug,
-        price: Number(p.price),
-        compareAtPrice: p.compareAtPrice ? Number(p.compareAtPrice) : null,
-        discountPercent: p.discountPercent != null ? Number(p.discountPercent) : null,
-        colorway: p.colorway,
-        // Fall back to the first gallery image when no featured image is set.
-        featuredImage: p.featuredImage ?? p.images[0]?.url ?? null,
-        brandName: p.brand?.name ?? null,
-    };
+const RAIL_SIZE = 8;
+
+/**
+ * Hero slides: the admin's banner slides when there are any; otherwise one slide per
+ * category that has its own photo, so the carousel always shows real collections.
+ */
+function heroSlides(banners, categories) {
+  if (banners.length > 0) return banners;
+  const fromCategories = categories
+    .filter((c) => c.image)
+    .map((c) => ({
+      id: `category-${c.id}`,
+      eyebrow: "Categories",
+      title: c.name,
+      subtitle: c.description,
+      image: c.image,
+      linkUrl: `/jewellery?category=${c.slug}`,
+      buttonText: `Shop ${c.name}`,
+    }));
+  if (fromCategories.length > 0) return fromCategories;
+  return [{
+    id: "default",
+    title: "Jewellery made to be worn",
+    subtitle: "Nosepins, earrings, sets and gold from the counter — for everyday, weddings, and the pieces that stay in the family.",
+    image: HERO_BANNER_IMAGE,
+    linkUrl: "/jewellery",
+    buttonText: "See the pieces",
+  }];
 }
-function mapProductCard(p, viewerPricing) {
-    const avgRating = p.reviews.length
-        ? p.reviews.reduce((sum, r) => sum + r.rating, 0) / p.reviews.length
-        : 0;
-    const price = Number(p.price);
-    const distributorPrice = viewerPricing?.discountPercent != null
-        ? computeDiscountedUnitPrice(price, viewerPricing.discountPercent)
-        : null;
-    return {
-        id: p.id,
-        name: p.name,
-        slug: p.slug,
-        price,
-        compareAtPrice: p.compareAtPrice ? Number(p.compareAtPrice) : null,
-        discountPercent: p.discountPercent != null ? Number(p.discountPercent) : null,
-        pricingStrategy: p.pricingStrategy ?? undefined,
-        colorway: p.colorway,
-        stock: p.stock,
-        image: p.featuredImage ?? p.images[0]?.url ?? null,
-        category: p.category ?? undefined,
-        rating: Math.round(avgRating * 10) / 10,
-        reviewCount: p.reviews.length,
-        distributorPrice,
-        // PV is 0.2% of the distributor's own discounted price (falls back to list price if no discount applies).
-        distributorPv: viewerPricing?.pvEligible
-            ? computeAutoPv(distributorPrice ?? price)
-            : 0,
-    };
+
+async function getHomeData(seed) {
+  const [categories, banners, bridalEdit, feed, newArrivals, trending, mostViewed, bestsellers] = await Promise.all([
+    prisma.category.findMany({
+      where: {
+        status: "ACTIVE",
+        deletedAt: null,
+        parentCategoryId: null,
+        products: { some: { status: "PUBLISHED", deletedAt: null } },
+      },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    }),
+    prisma.homeBannerSlide.findMany({
+      where: { active: true },
+      orderBy: { sortOrder: "asc" },
+      select: { id: true, title: true, subtitle: true, image: true, linkUrl: true, buttonText: true },
+    }),
+    // "The bridal edit": the latest published pieces from the Bridal Sets category.
+    prisma.product.findMany({
+      where: { status: "PUBLISHED", deletedAt: null, category: { slug: "bridal-sets" } },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+      select: { id: true, name: true, slug: true, price: true, featuredImage: true },
+    }),
+    discoveryFeedService.page({ seed, offset: 0, limit: FEED_INITIAL_SIZE }),
+    // Algorithmic rows come from the cached recommendation snapshot (no extra queries per row).
+    recommendationService.getNewArrivals({ limit: RAIL_SIZE }),
+    recommendationService.getTrending({ limit: RAIL_SIZE }),
+    recommendationService.getMostViewed({ limit: RAIL_SIZE }),
+    recommendationService.getBestsellers({ limit: RAIL_SIZE }),
+  ]);
+  return { categories, banners, bridalEdit, feed, newArrivals, trending, mostViewed, bestsellers };
 }
-const CARD_INCLUDE = {
-    category: true,
-    images: { take: 1 },
-    reviews: {
-        select: {
-            rating: true,
-        },
-    },
-};
-async function getHomeData() {
-    const [categories, products, banners, newArrivals, onSaleProducts, trendingProducts,] = await Promise.all([
-        prisma.category.findMany({
-            where: {
-                status: "ACTIVE",
-                deletedAt: null,
-                // Only top-level categories
-                parentCategoryId: null,
-                // Must have at least one published product
-                products: {
-                    some: {
-                        status: "PUBLISHED",
-                        deletedAt: null,
-                    },
-                },
-            },
-            orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-        }),
-        prisma.product.findMany({
-            where: { status: "PUBLISHED", deletedAt: null },
-            take: 8,
-            orderBy: { createdAt: "desc" },
-            include: CARD_INCLUDE,
-        }),
-        prisma.homeBannerSlide.findMany({
-            where: { active: true },
-            orderBy: { sortOrder: "asc" },
-        }),
-        prisma.product.findMany({
-            where: { status: "PUBLISHED", deletedAt: null, isNewArrival: true },
-            take: 4,
-            orderBy: { createdAt: "desc" },
-            include: { images: { take: 1 }, brand: { select: { name: true } } },
-        }),
-        prisma.product.findMany({
-            where: { status: "PUBLISHED", deletedAt: null, isOnSale: true },
-            take: 4,
-            orderBy: { createdAt: "desc" },
-            include: { images: { take: 1 }, brand: { select: { name: true } } },
-        }),
-        prisma.product.findMany({
-            where: { status: "PUBLISHED", deletedAt: null, isTrending: true },
-            take: 4,
-            orderBy: { createdAt: "desc" },
-            include: { images: { take: 1 }, brand: { select: { name: true } } },
-        }),
-    ]);
-    const viewer = await getCurrentUser();
-    const viewerPricing = await resolveViewerProductPricing(products.map((p) => ({
-        id: p.id,
-        hasDiscount: p.hasDiscount,
-        forCustomer: p.forCustomer,
-        customerDiscountPercent: p.customerDiscountPercent != null
-            ? Number(p.customerDiscountPercent)
-            : null,
-        forDistributor: p.forDistributor,
-        hasPointValue: p.hasPointValue,
-    })), viewer);
-    return {
-        categories,
-        banners: banners.map((b) => ({
-            id: b.id,
-            title: b.title,
-            subtitle: b.subtitle,
-            image: b.image,
-            linkUrl: b.linkUrl,
-            buttonText: b.buttonText,
-        })),
-        products: products.map((p) => mapProductCard(p, viewerPricing.get(p.id))),
-        newArrivals: newArrivals.map(mapPromoProduct),
-        onSaleProducts: onSaleProducts.map(mapPromoProduct),
-        trendingProducts: trendingProducts.map(mapPromoProduct),
-    };
-}
+
 export default async function HomePage() {
-    const { categories, products, banners, newArrivals, onSaleProducts, trendingProducts, } = await getHomeData();
-    return (<div className="bg-[#f4eee4]">
-      {banners.length > 0 ? (<HeroCarousel slides={banners}/>) : (<section className="relative isolate h-[58vh] min-h-[380px] overflow-hidden sm:h-[68vh] lg:h-[78vh]">
-          <Image src={HERO_BANNER_IMAGE} alt="Nosepin House jewellery collection in Nepal" fill priority sizes="100vw" className="object-cover"/>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#24120f]/80 via-[#24120f]/25 to-transparent"/>
-          <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#e7d49a]">
-              NOSEPIN HOUSE · Kathmandu
-            </p>
-            <h1 className="mt-3 max-w-xl font-serif text-3xl leading-tight text-white sm:text-5xl">
-              Jewellery made to be worn
-            </h1>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">
-              Nosepins, earrings, sets and gold from the counter — for everyday,
-              weddings, and the pieces that stay in the family.
-            </p>
-            <Link href="/jewellery" className="mt-6 inline-block border border-[#e7d49a] px-6 py-2.5 text-xs font-medium uppercase tracking-[0.2em] text-white hover:bg-[#e7d49a] hover:text-[#24120f]">
-              See the pieces
-            </Link>
-          </div>
-        </section>)}
+  // Per-session shuffle seed for the Discover grid (cookie is set client-side on first visit).
+  const seed = parseSeed((await cookies()).get("nh_feed_seed")?.value) ?? randomInt(1, MAX_SEED);
+  const { categories, banners, bridalEdit, feed, newArrivals, trending, mostViewed, bestsellers } = await getHomeData(seed);
+
+  return (<div className="bg-[#f4eee4]">
+      <HeroCarousel slides={heroSlides(banners, categories)}/>
 
       <div className="border-b border-[#e8ddd2] bg-[#fbf6ee]">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-px sm:grid-cols-4">
@@ -173,23 +96,72 @@ export default async function HomePage() {
             ["Returns", "Handled in the shop"],
           ].map(([label, detail]) => (
             <div key={label} className="px-4 py-4 sm:px-6">
-              <p className="font-serif text-[#381c19]">{label}</p>
-              <p className="mt-0.5 text-xs text-[#6f625d]">{detail}</p>
+              <p className="font-serif text-[#3e1017]">{label}</p>
+              <p className="mt-0.5 text-xs text-[#6b5a55]">{detail}</p>
             </div>
           ))}
         </div>
       </div>
 
-      <CategoryGrid title="Shop by piece" items={categories} hrefFor={(slug) => `/jewellery?category=${slug}`}/>
+      <CategoryCircles categories={categories}/>
+
+      <HeritageProductGrid
+        eyebrow="Products"
+        title="Bridal sets"
+        href="/jewellery?category=bridal-sets"
+        products={bridalEdit.map((p) => ({ ...p, price: Number(p.price) }))}
+      />
+
+      <TrustStrip />
+
+
       <RecommendedForYou />
-      <BestSellers products={products}/>
+
+      <ProductRail
+        eyebrow="New products"
+        icon={Clock}
+        title="New arrivals"
+        subtitle="The latest pieces to reach our counter."
+        href="/jewellery?sort=newest"
+        products={newArrivals}
+      />
+
+      <ProductRail
+        tone="dark"
+        eyebrow="Trending"
+        icon={Flame}
+        title="Trending now"
+        subtitle="Pieces customers are viewing, saving and buying the most right now."
+        products={trending}
+      />
+
       <MarqueeBar />
-      <PromoProductColumns columns={[
-            { title: "Just in", products: newArrivals },
-            { title: "On offer", products: onSaleProducts },
-            { title: "Moving fast", products: trendingProducts },
-        ]}/>
-      <TrendingSection />
+
+      <ProductRail
+        eyebrow="Popular"
+        icon={Eye}
+        title="Most viewed"
+        subtitle="The designs our visitors look at most this month."
+        products={mostViewed}
+      />
+
+      <ProductRail
+        tone="dark"
+        eyebrow="Best sellers"
+        icon={ShoppingBag}
+        title="Most bought"
+        subtitle="Our best sellers, ranked by pieces sold."
+        products={bestsellers}
+      />
+
+      <DiscoverFeed
+        seed={seed}
+        initialItems={feed.items}
+        initialOffset={feed.nextOffset}
+        initialHasMore={feed.hasMore}
+        total={feed.total}
+      />
+
       <GoogleReviews />
       <WhyNosepin />
       <StatsSection />

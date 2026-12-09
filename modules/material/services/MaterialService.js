@@ -1,6 +1,7 @@
 import AppError from "@/core/errors/AppError";
 import { recalculateAffectedProducts } from "@/lib/jewellery/recalculate-products";
 import { getAllDerivedPurityRatesForMaterial, parseDateOnly } from "@/lib/jewellery/rate-calculator";
+import { materialCodeFromName, MATERIAL_CODE_MAX, purityCodes } from "@/lib/material/code";
 
 export default class MaterialService {
   constructor(materialRepository) {
@@ -19,19 +20,40 @@ export default class MaterialService {
     return material;
   }
 
+  /** The code for a new material: from its name, with _2, _3… added when that code is taken. */
+  async uniqueCode(name) {
+    const base = materialCodeFromName(name);
+    if (!base) throw new AppError("The material name needs at least one letter or number", 400);
+    for (let n = 1; n < 100; n += 1) {
+      const suffix = n === 1 ? "" : `_${n}`;
+      const candidate = base.slice(0, MATERIAL_CODE_MAX - suffix.length).replace(/_+$/, "") + suffix;
+      if (!(await this.materialRepository.findByCode(candidate))) return candidate;
+    }
+    throw new AppError("Could not create a unique material code for this name", 409);
+  }
+
+  /** Purity codes are set here, never taken from the request: saved ones stay, new ones come from the name. */
+  withPurityCodes(purities, saved = []) {
+    const savedCodeById = new Map(saved.map((p) => [p.id, p.code]));
+    for (const p of purities) {
+      if (!p?.name?.trim()) throw new AppError("Every purity needs a name", 400);
+      if (p.id && !savedCodeById.has(p.id)) throw new AppError("A purity does not belong to this material", 400);
+    }
+    const codes = purityCodes(purities, savedCodeById);
+    return purities.map((p, i) => {
+      if (!codes[i]) throw new AppError(`Purity "${p.name.trim()}" needs at least one letter or number`, 400);
+      return { ...p, code: codes[i] };
+    });
+  }
+
   async createMaterial(body) {
-    const { name, code, type, unit, description, purities } = body;
+    const { name, type, unit, description, purities } = body;
     if (!name?.trim()) throw new AppError("Material name is required", 400);
-    if (!code?.trim()) throw new AppError("Material code is required", 400);
+    const code = await this.uniqueCode(name);
     if (!type) throw new AppError("Material type is required", 400);
     if (!unit) throw new AppError("Material unit is required", 400);
     if (!Array.isArray(purities) || purities.length === 0) {
       throw new AppError("At least one purity or grade is required", 400);
-    }
-
-    const existingCode = await this.materialRepository.findByCode(code);
-    if (existingCode) {
-      throw new AppError(`Material code "${code.trim().toUpperCase()}" already exists`, 400);
     }
 
     return this.materialRepository.create({
@@ -40,7 +62,7 @@ export default class MaterialService {
       type,
       unit,
       description,
-      purities,
+      purities: this.withPurityCodes(purities),
     });
   }
 
@@ -50,17 +72,12 @@ export default class MaterialService {
       throw new AppError("Material not found", 404);
     }
 
-    const { name, code, type, unit, description, isActive, purities } = body;
-    if (code && code.trim().toUpperCase() !== existing.code) {
-      const codeCheck = await this.materialRepository.findByCode(code);
-      if (codeCheck) {
-        throw new AppError(`Material code "${code.trim().toUpperCase()}" is already in use`, 400);
-      }
-    }
+    // The code is fixed once created (products and rates refer to it), so any code sent is ignored.
+    const { name, type, unit, description, isActive, purities } = body;
 
     return this.materialRepository.updateWithPurities(
       id,
-      { name, code, type, unit, description, isActive, purities },
+      { name, code: undefined, type, unit, description, isActive, purities: Array.isArray(purities) ? this.withPurityCodes(purities, existing.purities) : purities },
       existing
     );
   }

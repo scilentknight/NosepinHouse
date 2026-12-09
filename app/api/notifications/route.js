@@ -1,7 +1,9 @@
 import { notificationController } from "@/modules/notification";
 
-export async function GET() {
-  return notificationController.getUserNotifications();
+export const dynamic = "force-dynamic";
+
+export async function GET(request) {
+  return notificationController.list(request);
 }
 
 export async function PATCH(request) {

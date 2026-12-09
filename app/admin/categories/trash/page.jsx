@@ -43,7 +43,7 @@ export default function CategoryTrashPage() {
     }
     return (<div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Trashed Categories</h1>
+        <h1 className="text-2xl font-semibold text-gray-900">Trashed categories</h1>
         <Link href="/admin/categories" className="text-sm font-medium text-slate-600 hover:text-slate-800">
           Back to categories
         </Link>

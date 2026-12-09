@@ -1,9 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { Logo } from "@/components/layout/Logo";
+import { AdminNotificationBell } from "@/components/admin/notifications/AdminNotificationBell";
+import { useLocalPreference, useMediaQuery } from "@/hooks/useBrowserState";
+import { adminBreadcrumbs } from "@/lib/admin/breadcrumbs";
 const NAV_ITEMS = [
   {
     href: "/admin",
@@ -25,6 +28,13 @@ const NAV_ITEMS = [
     icon: <path d="M4 7h16M4 12h16M4 17h10" />,
   },
   {
+    href: "/admin/notifications",
+    label: "Notifications",
+    icon: (
+      <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
+    ),
+  },
+  {
     href: "/admin/categories",
     label: "Categories",
     icon: (
@@ -38,7 +48,7 @@ const NAV_ITEMS = [
   },
   {
     href: "/admin/material-rates",
-    label: "Material Rates",
+    label: "Material rates",
     icon: (
       <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 14.5h-2v-1.1c-1.3-.2-2.3-1.1-2.4-2.4h1.9c.1.5.5.9 1.1.9.7 0 1.1-.4 1.1-.9 0-.5-.3-.8-1.4-1.1-1.6-.4-2.6-1.1-2.6-2.5 0-1.2.9-2.1 2.3-2.3V4h2v1.1c1.1.2 2 1 2.2 2.2h-1.9c-.1-.4-.4-.8-1-.8-.6 0-1 .3-1 .8 0 .4.3.7 1.4 1 1.6.4 2.6 1.1 2.6 2.5 0 1.3-.9 2.2-2.3 2.4v1.3z" />
     ),
@@ -76,8 +86,13 @@ const NAV_ITEMS = [
   // },
   {
     href: "/admin/banners",
-    label: "Home Banners",
+    label: "Home banners",
     icon: <path d="M4 5h16v14H4V5zm0 10l4.5-5 3.5 4 2.5-3 5.5 6" />,
+  },
+  {
+    href: "/admin/activity",
+    label: "Activity log",
+    icon: <path d="M12 8v4l3 2M3.05 11a9 9 0 11.5 4M3 4v5h5" />,
   },
   {
     href: "/admin/settings",
@@ -116,9 +131,19 @@ function Avatar({ image, name, size }) {
 export default function AdminLayout({ children }) {
   const pathname = usePathname();
   const { data: session } = useSession();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false); // desktop only: icon rail
-  const [darkMode, setDarkMode] = useState(false);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  // Below lg the sidebar is a drawer. It remembers the path it was opened on, so navigating
+  // anywhere (or widening to desktop) closes it without extra state updates.
+  const [drawerPath, setDrawerPath] = useState(null);
+  const drawerOpen = !isDesktop && drawerPath === pathname;
+  // lg and up: full sidebar or icon rail, remembered between visits like the theme.
+  const [sidebarPref, setSidebarPref] = useLocalPreference("admin-sidebar", "expanded");
+  const collapsed = sidebarPref === "collapsed";
+  const [theme, setTheme] = useLocalPreference("admin-theme", "light");
+  const darkMode = theme === "dark";
+  const navRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  const crumbs = adminBreadcrumbs(pathname);
   const sb = SIDEBAR;
   // Every colour in the header/content shell is driven by this, so it never depends on Tailwind's dark: setup
   const t = darkMode
@@ -150,34 +175,46 @@ export default function AdminLayout({ children }) {
         menuLink: "text-gray-700 hover:bg-gray-50",
         signOut: "hover:bg-gray-50",
       };
-  // Restore the saved theme once on mount
-  useEffect(() => {
-    setDarkMode(localStorage.getItem("admin-theme") === "dark");
-  }, []);
-  const toggleTheme = () => {
-    const next = !darkMode;
-    setDarkMode(next);
-    localStorage.setItem("admin-theme", next ? "dark" : "light");
-  };
+  const toggleTheme = () => setTheme(darkMode ? "light" : "dark");
+  const closeDrawer = () => setDrawerPath(null);
   const toggleSidebar = () => {
-    if (window.matchMedia("(min-width: 1024px)").matches) {
-      setCollapsed((c) => !c);
-    } else {
-      setMobileOpen((o) => !o);
-    }
+    if (isDesktop) setSidebarPref(collapsed ? "expanded" : "collapsed");
+    else setDrawerPath(drawerOpen ? null : pathname);
   };
+
+  // While the drawer is open: Escape closes it, the page behind does not scroll, focus moves in.
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setDrawerPath(null);
+      menuButtonRef.current?.focus();
+    };
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    navRef.current?.querySelector("a")?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [drawerOpen]);
   return (
     <div className="min-h-screen bg-gray-100">
-      {mobileOpen && (
+      {drawerOpen && (
         <div
           aria-hidden
           className="fixed inset-0 z-40 bg-black/50 lg:hidden"
-          onClick={() => setMobileOpen(false)}
+          onClick={closeDrawer}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-hidden ${sb.bg} transition-[width,transform] duration-200 lg:translate-x-0 ${collapsed ? "lg:w-20" : "lg:w-64"} ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+        id="admin-sidebar"
+        aria-label="Admin navigation"
+        // Off-screen drawer links must not be reachable by Tab or screen readers.
+        inert={!isDesktop && !drawerOpen}
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] shrink-0 flex-col overflow-hidden ${sb.bg} transition-[width,transform] duration-200 lg:translate-x-0 ${collapsed ? "lg:w-20" : "lg:w-64"} ${drawerOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"}`}
       >
         <div
           className={`flex h-16 shrink-0 items-center gap-2 border-b ${sb.border} px-5 ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
@@ -185,17 +222,17 @@ export default function AdminLayout({ children }) {
           <Logo showText={false} iconSize={80} />
           <div className={`min-w-0 ${collapsed ? "lg:hidden" : ""}`}>
             <p
-              className={`truncate text-sm font-bold leading-tight ${sb.title}`}
+              className={`truncate text-sm font-semibold leading-tight ${sb.title}`}
             >
               NOSEPIN HOUSE
             </p>
             <p className={`text-[11px] uppercase tracking-wide ${sb.subtitle}`}>
-              Admin Panel
+              Admin panel
             </p>
           </div>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden p-3 text-sm font-medium">
+        <nav ref={navRef} className="flex flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden p-3 text-sm font-medium">
           {NAV_ITEMS.map((item) => {
             const isActive =
               pathname === item.href ||
@@ -205,7 +242,8 @@ export default function AdminLayout({ children }) {
                 key={item.href}
                 href={item.href}
                 title={collapsed ? item.label : undefined}
-                onClick={() => setMobileOpen(false)}
+                aria-current={isActive ? "page" : undefined}
+                onClick={closeDrawer}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors ${collapsed ? "lg:justify-center lg:px-0" : ""} ${isActive ? sb.active : sb.link}`}
               >
                 <svg
@@ -232,13 +270,16 @@ export default function AdminLayout({ children }) {
         className={`min-h-screen overflow-x-hidden transition-[padding] duration-200 ${t.shell} ${darkMode ? "dark" : ""} ${collapsed ? "lg:pl-20" : "lg:pl-64"}`}
       >
         <header
-          className={`sticky top-0 z-30 flex h-16 items-center gap-3 border-b px-4 sm:px-6 ${t.header}`}
+          className={`sticky top-0 z-30 flex h-16 items-center gap-2 border-b px-3 sm:gap-3 sm:px-6 ${t.header}`}
         >
           <button
-            className={`rounded-lg p-2 ${t.iconBtn}`}
+            ref={menuButtonRef}
+            type="button"
+            className={`shrink-0 rounded-lg p-2 ${t.iconBtn}`}
             onClick={toggleSidebar}
-            aria-label="Toggle sidebar"
-            aria-expanded={!collapsed || mobileOpen}
+            aria-controls="admin-sidebar"
+            aria-expanded={isDesktop ? !collapsed : drawerOpen}
+            aria-label={isDesktop ? (collapsed ? "Expand sidebar" : "Collapse sidebar") : drawerOpen ? "Close menu" : "Open menu"}
           >
             <svg
               viewBox="0 0 24 24"
@@ -250,13 +291,34 @@ export default function AdminLayout({ children }) {
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <p
-            className={`text-sm font-semibold uppercase tracking-wide ${t.heading}`}
-          >
-            Admin Dashboard
-          </p>
+          <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
+            {/* Phones: just the current page. sm and up: the whole trail. */}
+            <p className={`truncate text-sm font-semibold sm:hidden ${t.name}`}>
+              {crumbs[crumbs.length - 1]?.label ?? "Dashboard"}
+            </p>
+            <ol className="hidden min-w-0 items-center gap-1.5 text-sm sm:flex">
+              {crumbs.map((c, i) => {
+                const last = i === crumbs.length - 1;
+                return (
+                  <li key={c.href} className={`flex items-center gap-1.5 ${last ? "min-w-0" : "shrink-0"}`}>
+                    {i > 0 && (
+                      <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 shrink-0 ${t.chevron}`} fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+                        <path d="M9 6l6 6-6 6" />
+                      </svg>
+                    )}
+                    {last ? (
+                      <span aria-current="page" className={`truncate font-semibold ${t.name}`}>{c.label}</span>
+                    ) : (
+                      <Link href={c.href} className={`whitespace-nowrap hover:underline ${t.heading}`}>{c.label}</Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <AdminNotificationBell />
             <button
               type="button"
               onClick={toggleTheme}
@@ -342,7 +404,7 @@ export default function AdminLayout({ children }) {
                     href="/admin/profile"
                     className={`block px-4 py-2 text-sm ${t.menuLink}`}
                   >
-                    Your Profile
+                    Your profile
                   </Link>
                   <button
                     onClick={() => signOut({ callbackUrl: "/" })}

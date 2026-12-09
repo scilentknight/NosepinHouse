@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 function money(value) {
     return `NPR ${value.toLocaleString("en-NP", {
         minimumFractionDigits: 2,
@@ -7,11 +7,23 @@ function money(value) {
     })}`;
 }
 export function PricingTab({ values, set }) {
-    const [pricing, setPricing] = useState(null);
+    const [calculated, setCalculated] = useState(null);
     const [loading, setLoading] = useState(false);
+    // Without materials there is nothing to price, whatever the last calculation said.
+    const pricing = values.materials.length === 0 ? null : calculated;
+    // Copies the calculated prices into the form. An effect event, so the form's `set` (a new
+    // function on every render) doesn't re-trigger the pricing request.
+    const applyPricing = useEffectEvent((data) => {
+        setCalculated(data);
+        if (data?.sellingPrice) {
+            set("price", String(data.sellingPrice));
+        }
+        if (data?.compareAtPrice) {
+            set("compareAtPrice", String(data.compareAtPrice));
+        }
+    });
     useEffect(() => {
         if (values.materials.length === 0) {
-            setPricing(null);
             return;
         }
         let cancelled = false;
@@ -54,13 +66,7 @@ export function PricingTab({ values, set }) {
                 }
                 const json = await response.json();
                 if (!cancelled) {
-                    setPricing(json.data ?? null);
-                    if (json.data?.sellingPrice) {
-                        set("price", String(json.data.sellingPrice));
-                    }
-                    if (json.data?.compareAtPrice) {
-                        set("compareAtPrice", String(json.data.compareAtPrice));
-                    }
+                    applyPricing(json.data ?? null);
                 }
             }
             catch (error) {
@@ -87,7 +93,7 @@ export function PricingTab({ values, set }) {
     return (<div className="space-y-6">
       {/* Charges */}
       <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-5 shadow-soft">
-        <label className="mb-2 block text-sm font-bold text-amber-950">
+        <label className="mb-2 block text-sm font-semibold text-amber-950">
           Charges
         </label>
         <p className="mb-4 text-xs text-amber-800/80">
@@ -96,17 +102,17 @@ export function PricingTab({ values, set }) {
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="mb-1 block text-sm font-medium text-amber-900">Labour Charge</label>
+            <label className="mb-1 block text-sm font-medium text-amber-900">Labour charge</label>
             <input type="number" min="0" step="0.01" value={values.labourCharge} onChange={(e) => set("labourCharge", e.target.value)} className="w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-100" placeholder="0.00"/>
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-amber-900">Making Charge</label>
+            <label className="mb-1 block text-sm font-medium text-amber-900">Making charge</label>
             <input type="number" min="0" step="0.01" value={values.makingCharge} onChange={(e) => set("makingCharge", e.target.value)} className="w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-100" placeholder="0.00"/>
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-amber-900">Other Charge</label>
+            <label className="mb-1 block text-sm font-medium text-amber-900">Other charge</label>
             <input type="number" min="0" step="0.01" value={values.otherCharge} onChange={(e) => set("otherCharge", e.target.value)} className="w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-100" placeholder="0.00"/>
           </div>
         </div>
@@ -114,7 +120,7 @@ export function PricingTab({ values, set }) {
 
       {/* Markup */}
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-        <label className="mb-2 block text-sm font-bold text-gray-900">
+        <label className="mb-2 block text-sm font-semibold text-gray-900">
           Markup
         </label>
         <p className="mb-4 text-xs text-gray-500">
@@ -123,16 +129,16 @@ export function PricingTab({ values, set }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Markup Type</label>
+            <label className="mb-1 block text-sm font-medium text-gray-700">Markup type</label>
             <select value={values.markupType} onChange={(e) => set("markupType", e.target.value)} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-800 focus:ring-2 focus:ring-slate-100">
-              <option value="">No Markup</option>
+              <option value="">No markup</option>
               <option value="PERCENTAGE">Percentage</option>
-              <option value="FIXED">Fixed Amount</option>
+              <option value="FIXED">Fixed amount</option>
             </select>
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Markup Value</label>
+            <label className="mb-1 block text-sm font-medium text-gray-700">Markup value</label>
             <input type="number" min="0" step="0.01" value={values.markupValue} onChange={(e) => set("markupValue", e.target.value)} disabled={!values.markupType} placeholder="0.00" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-slate-800 focus:ring-2 focus:ring-slate-100 disabled:bg-gray-100 disabled:text-gray-400"/>
           </div>
         </div>
@@ -140,8 +146,8 @@ export function PricingTab({ values, set }) {
 
       {/* Cutoff Price (MRP) */}
       <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-5 shadow-soft">
-        <label className="mb-2 block text-sm font-bold text-rose-900">
-          Cutoff Price (MRP)
+        <label className="mb-2 block text-sm font-semibold text-rose-900">
+          Cutoff price (MRP)
         </label>
         <p className="mb-4 text-xs text-rose-800/70">
           Set the original / MRP price. If higher than the selling price, customers
@@ -163,7 +169,7 @@ export function PricingTab({ values, set }) {
             const savings = cutoff - selling;
             return (
               <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-white/80 px-3 py-2 text-xs">
-                <span className="rounded-full bg-rose-100 px-2 py-0.5 font-bold text-rose-700">
+                <span className="rounded-full bg-rose-100 px-2 py-0.5 font-semibold text-rose-700">
                   {discPct}% OFF
                 </span>
                 <span className="text-rose-700 font-medium">
@@ -178,7 +184,7 @@ export function PricingTab({ values, set }) {
           if (cutoff > 0 && selling > 0 && cutoff <= selling) {
             return (
               <p className="mt-2 text-xs text-amber-700">
-                ⚠ Cutoff price must be higher than selling price to show as a discount.
+                Cutoff price must be higher than selling price to show as a discount.
               </p>
             );
           }
@@ -188,8 +194,8 @@ export function PricingTab({ values, set }) {
 
       {/* Price Summary */}
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-        <label className="mb-2 block text-sm font-bold text-gray-900">
-          Price Summary
+        <label className="mb-2 block text-sm font-semibold text-gray-900">
+          Price summary
         </label>
         <p className="mb-4 text-xs text-gray-500">
           Final price is recalculated using the latest material rates, material discounts, and charges.
@@ -201,28 +207,28 @@ export function PricingTab({ values, set }) {
 
         <div className="space-y-3 text-sm">
           <div className="flex justify-between">
-            <span className="text-gray-600">Material Cost</span>
+            <span className="text-gray-600">Material cost</span>
             <span className="font-medium text-gray-900">{money(pricing?.materialCost ?? 0)}</span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-gray-600">Labour Charge</span>
+            <span className="text-gray-600">Labour charge</span>
             <span className="text-gray-900">{money(pricing?.labourCharge ?? Number(values.labourCharge || 0))}</span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-gray-600">Making Charge</span>
+            <span className="text-gray-600">Making charge</span>
             <span className="text-gray-900">{money(pricing?.makingCharge ?? Number(values.makingCharge || 0))}</span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-gray-600">Other Charge</span>
+            <span className="text-gray-600">Other charge</span>
             <span className="text-gray-900">{money(pricing?.otherCharge ?? Number(values.otherCharge || 0))}</span>
           </div>
 
           <div className="border-t border-gray-200 pt-3">
             <div className="flex justify-between font-medium">
-              <span className="text-gray-700">Subtotal (Base Cost)</span>
+              <span className="text-gray-700">Subtotal (base cost)</span>
               <span className="text-gray-900">{money(pricing?.subtotal ?? 0)}</span>
             </div>
           </div>
@@ -234,8 +240,8 @@ export function PricingTab({ values, set }) {
 
           <div className="border-t border-gray-200 pt-4">
             <div className="flex items-center justify-between">
-              <span className="text-base font-semibold text-gray-900">Current Selling Price</span>
-              <span className="text-xl font-bold text-slate-900">{money(pricing?.sellingPrice ?? 0)}</span>
+              <span className="text-base font-semibold text-gray-900">Current selling price</span>
+              <span className="text-xl font-semibold text-slate-900">{money(pricing?.sellingPrice ?? 0)}</span>
             </div>
 
             {(() => {

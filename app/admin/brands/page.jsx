@@ -74,7 +74,7 @@ export default function BrandsPage() {
     return (<div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Brands</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Brands</h1>
           <p className="mt-1 text-sm text-gray-500">Manage the brands carried in your catalog.</p>
         </div>
         <div className="flex gap-2">
@@ -82,7 +82,7 @@ export default function BrandsPage() {
             <Button variant="adminOutline" size="sm">Trash</Button>
           </Link>
           <Link href="/admin/brands/new">
-            <Button variant="admin" size="sm">New Brand</Button>
+            <Button variant="admin" size="sm">New brand</Button>
           </Link>
         </div>
       </div>
@@ -108,7 +108,7 @@ export default function BrandsPage() {
         {isLoading ? (<p className="p-8 text-center text-sm text-gray-500">Loading...</p>) : rows.length === 0 ? (<p className="p-8 text-center text-sm text-gray-500">No brands found.</p>) : (<>
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[560px] text-left text-sm">
-                <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                <thead className="border-b border-gray-100 bg-gray-50 text-xs text-gray-500">
                   <tr>
                     <th className="w-10 px-4 py-3"></th>
                     <th className="px-4 py-3">Brand</th>

@@ -74,7 +74,7 @@ export default function AdminCustomersPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Customers</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Customers</h1>
           <p className="mt-1 text-sm text-gray-500">
             View and edit registered store customers.
           </p>
@@ -114,7 +114,7 @@ export default function AdminCustomersPage() {
           <>
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                <thead className="border-b border-gray-100 bg-gray-50 text-xs text-gray-500">
                   <tr>
                     <th className="px-4 py-3">Customer</th>
                     <th className="px-4 py-3">Phone</th>
@@ -131,6 +131,7 @@ export default function AdminCustomersPage() {
     <tr key={row.id}>
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element -- 40px avatar that swaps to a fallback on error */}
         <img
   src={row.image || "/default-avatar.jpg"}
   alt={row.name || "User"}
@@ -218,7 +219,7 @@ export default function AdminCustomersPage() {
                             aria-label="Edit customer"
                             className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-800"
                           >
-                            <SquarePen className="h-5 w-5 text-slate-500 font-bold" />
+                            <SquarePen className="h-5 w-5 text-slate-500 font-semibold" />
                           </Link>
                         </div>
                       </td>

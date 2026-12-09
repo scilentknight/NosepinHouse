@@ -3,8 +3,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { materialCodeFromName, purityCodes } from "@/lib/material/code";
 const MATERIAL_TYPES = [
-    { value: "PRECIOUS_METAL", label: "Precious Metal" },
+    { value: "PRECIOUS_METAL", label: "Precious metal" },
     { value: "DIAMOND", label: "Diamond" },
     { value: "GEMSTONE", label: "Gemstone" },
     { value: "OTHER", label: "Other" },
@@ -21,7 +22,10 @@ export function MaterialForm({ initialData }) {
     const router = useRouter();
     const isEdit = Boolean(initialData?.id);
     const [name, setName] = useState(initialData?.name || "");
-    const [code, setCode] = useState(initialData?.code || "");
+    // New materials get their code from the name; an existing code never changes.
+    const code = isEdit ? initialData.code : materialCodeFromName(name);
+    // Purity codes follow the same rule: saved purities keep theirs, new rows get one from their name.
+    const savedPurityCodes = new Map((initialData?.purities ?? []).map((p) => [p.id, p.code]));
     const [type, setType] = useState(initialData?.type || "PRECIOUS_METAL");
     const [unit, setUnit] = useState(initialData?.unit || "GRAM");
     const [description, setDescription] = useState(initialData?.description || "");
@@ -65,7 +69,6 @@ export function MaterialForm({ initialData }) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     name,
-                    code,
                     type,
                     unit,
                     description,
@@ -73,7 +76,6 @@ export function MaterialForm({ initialData }) {
                     purities: purities.map((purity) => ({
                         id: purity.id,
                         name: purity.name,
-                        code: purity.code,
                         fineness: purity.fineness === "" ? null : Number(purity.fineness),
                         isActive: purity.isActive ?? true,
                     })),
@@ -133,6 +135,7 @@ export function MaterialForm({ initialData }) {
             setDeleting(false);
         }
     }
+    const previewCodes = purityCodes(purities, savedPurityCodes);
     return (<form onSubmit={handleSubmit} className="space-y-6">
       {message && (<div className={`rounded-xl p-4 text-sm font-medium border ${message.type === "success"
                 ? "bg-emerald-50 text-emerald-800 border-emerald-200"
@@ -144,33 +147,36 @@ export function MaterialForm({ initialData }) {
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-soft space-y-5">
         <div className="flex items-center justify-between border-b border-gray-100 pb-4">
           <h2 className="text-lg font-semibold text-gray-900">
-            {isEdit ? "Edit Material Information" : "Material Details"}
+            {isEdit ? "Edit material information" : "Material details"}
           </h2>
 
           {isEdit && (<label className="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
               <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} className="h-4 w-4 rounded border-gray-300 text-slate-800 focus:ring-slate-400"/>
-              Active Material
+              Active material
             </label>)}
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">
-              Material Name *
+              Material name *
             </label>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Gold" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100" required/>
           </div>
 
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">
-              Material Code *
+              Material code
             </label>
-            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. GOLD" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-mono text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100" required/>
+            <input value={code} placeholder="Filled in from the name" disabled aria-describedby="material-code-hint" className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-mono text-gray-700 outline-none"/>
+            <p id="material-code-hint" className="mt-1 text-xs text-gray-500">
+              {isEdit ? "Fixed once a material is created." : "Generated from the name. A number is added if the code is already taken."}
+            </p>
           </div>
 
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">
-              Material Type *
+              Material type *
             </label>
             <select value={type} onChange={(e) => setType(e.target.value)} className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100">
               {MATERIAL_TYPES.map((item) => (<option key={item.value} value={item.value}>
@@ -181,7 +187,7 @@ export function MaterialForm({ initialData }) {
 
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">
-              Base Unit *
+              Base unit *
             </label>
             <select value={unit} onChange={(e) => setUnit(e.target.value)} className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100">
               {UNITS.map((item) => (<option key={item.value} value={item.value}>
@@ -192,7 +198,7 @@ export function MaterialForm({ initialData }) {
 
           <div className="md:col-span-2">
             <label className="mb-1 block text-sm font-medium text-gray-700">
-              Description (Optional)
+              Description (optional)
             </label>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="Brief summary of material" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100"/>
           </div>
@@ -204,7 +210,7 @@ export function MaterialForm({ initialData }) {
         <div className="flex items-center justify-between border-b border-gray-100 pb-4">
           <div>
             <h2 className="text-lg font-semibold text-gray-900">
-              Purities & Grades
+              Purities & grades
             </h2>
             <p className="mt-0.5 text-xs text-gray-500">
               Configure available purities or grades (e.g. 24K, 22K, 18K for
@@ -214,7 +220,7 @@ export function MaterialForm({ initialData }) {
 
           <Button type="button" variant="adminOutline" size="sm" onClick={addPurity}>
             <Plus className="h-4 w-4"/>
-            Add Purity
+            Add purity
           </Button>
         </div>
 
@@ -222,21 +228,21 @@ export function MaterialForm({ initialData }) {
           {purities.map((purity, index) => (<div key={index} className="grid gap-3 p-3.5 rounded-xl border border-gray-100 bg-gray-50/50 items-center md:grid-cols-12">
               <div className="md:col-span-3">
                 <label className="block text-xs font-medium text-gray-500 mb-1">
-                  Purity Name *
+                  Purity name *
                 </label>
                 <input value={purity.name} onChange={(e) => updatePurity(index, "name", e.target.value)} placeholder="e.g. 24K" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100" required/>
               </div>
 
               <div className="md:col-span-3">
                 <label className="block text-xs font-medium text-gray-500 mb-1">
-                  Code *
+                  Code
                 </label>
-                <input value={purity.code} onChange={(e) => updatePurity(index, "code", e.target.value)} placeholder="e.g. 24K" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-mono text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100" required/>
+                <input value={previewCodes[index]} placeholder="Filled in from the name" disabled title={purity.id ? "Fixed once a purity is saved" : "Generated from the purity name"} className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm font-mono text-gray-700 outline-none"/>
               </div>
 
               <div className="md:col-span-3">
                 <label className="block text-xs font-medium text-gray-500 mb-1">
-                  Fineness (Ratio / per-mille)
+                  Fineness (ratio / per-mille)
                 </label>
                 <input type="number" step="0.000001" min="0" value={purity.fineness} onChange={(e) => updatePurity(index, "fineness", e.target.value)} placeholder="e.g. 0.999" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-mono text-gray-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100"/>
               </div>
@@ -258,7 +264,7 @@ export function MaterialForm({ initialData }) {
       {/* Form Action Buttons */}
       <div className="flex items-center justify-between pt-2">
         {isEdit ? (<Button type="button" variant="danger" size="sm" isLoading={deleting} onClick={handleDelete}>
-            Delete Material
+            Delete material
           </Button>) : (<div />)}
 
         <div className="flex items-center gap-2">
@@ -267,7 +273,7 @@ export function MaterialForm({ initialData }) {
           </Button>
 
           <Button type="submit" variant="admin" size="sm" isLoading={saving}>
-            {isEdit ? "Update Material" : "Create Material"}
+            {isEdit ? "Update material" : "Create material"}
           </Button>
         </div>
       </div>

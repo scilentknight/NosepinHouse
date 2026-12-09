@@ -1,12 +1,24 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { OrderFilterBar, EMPTY_FILTERS, } from "@/components/admin/OrderFilterBar";
 import { formatPrice, formatDate } from "@/lib/format";
+/** Initial filters from the URL, so dashboard and notification links (?status=PROCESSING) land pre-filtered. */
+function filtersFromUrl(params) {
+    const pick = (key) => params.get(key) ?? "";
+    return { ...EMPTY_FILTERS, status: pick("status"), paymentStatus: pick("paymentStatus"), paymentMethod: pick("paymentMethod"), search: pick("search") };
+}
 export default function AdminOrdersPage() {
-    const [filters, setFilters] = useState(EMPTY_FILTERS);
+    return (<Suspense fallback={null}>
+      <AdminOrders />
+    </Suspense>);
+}
+function AdminOrders() {
+    const searchParams = useSearchParams();
+    const [filters, setFilters] = useState(() => filtersFromUrl(searchParams));
     const [orders, setOrders] = useState([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
@@ -45,7 +57,7 @@ export default function AdminOrdersPage() {
         return method === "COD" ? "COD" : "eSewa";
     }
     return (<div>
-      <h1 className="text-2xl font-bold text-gray-900">Manage Orders</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Manage orders</h1>
 
       <div className="mt-5">
         <OrderFilterBar filters={filters} onChange={(f) => {
@@ -91,7 +103,7 @@ export default function AdminOrdersPage() {
           {/* Table — medium screens and up */}
           <div className="mt-5 hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-soft md:block">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="border-b border-gray-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <thead className="border-b border-gray-200 bg-slate-50 text-xs text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Order #</th>
                   <th className="px-4 py-3">Customer</th>

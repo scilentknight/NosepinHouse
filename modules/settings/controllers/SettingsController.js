@@ -11,6 +11,7 @@ import {
   testEmailSchema,
   invoiceSettingsSchema,
 } from "@/schemas/admin-settings";
+import ValidationError from "@/lib/validation/ValidationError";
 
 export default class SettingsController {
   constructor(settingsService) {
@@ -34,7 +35,7 @@ export default class SettingsController {
       const body = await request.json();
       const parsed = shippingZoneSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       const zone = await this.settingsService.createShippingZone(parsed.data);
       return ok(zone, "Shipping zone created");
     } catch (error) {
@@ -49,7 +50,7 @@ export default class SettingsController {
       const body = await request.json();
       const parsed = shippingZoneSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       const zone = await this.settingsService.updateShippingZone(id, parsed.data);
       return ok(zone, "Shipping zone updated");
     } catch (error) {
@@ -85,7 +86,7 @@ export default class SettingsController {
       const body = await request.json();
       const parsed = municipalityShippingRateSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       const rate = await this.settingsService.createMunicipalityRate(parsed.data);
       return ok(rate, "Municipality shipping rate created");
     } catch (error) {
@@ -100,7 +101,7 @@ export default class SettingsController {
       const body = await request.json();
       const parsed = municipalityShippingRateSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       const rate = await this.settingsService.updateMunicipalityRate(id, parsed.data);
       return ok(rate, "Municipality shipping rate updated");
     } catch (error) {
@@ -136,7 +137,7 @@ export default class SettingsController {
       const body = await request.json();
       const parsed = taxRateSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       const rate = await this.settingsService.createTaxRate(parsed.data);
       return ok(rate, "Tax rate created");
     } catch (error) {
@@ -151,7 +152,7 @@ export default class SettingsController {
       const body = await request.json();
       const parsed = taxRateSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       const rate = await this.settingsService.updateTaxRate(id, parsed.data);
       return ok(rate, "Tax rate updated");
     } catch (error) {
@@ -208,7 +209,7 @@ export default class SettingsController {
       const body = await request.json();
       const parsed = paymentSettingsSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       const data = await this.settingsService.updatePaymentSettings(parsed.data);
       return ok(data, "Payment settings saved");
     } catch (error) {
@@ -233,7 +234,7 @@ export default class SettingsController {
       const body = await request.json();
       const parsed = emailSettingsSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       const data = await this.settingsService.updateEmailSettings(parsed.data);
       return ok(data, "Email settings saved");
     } catch (error) {
@@ -247,7 +248,7 @@ export default class SettingsController {
       const body = await request.json();
       const parsed = testEmailSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       const to = await this.settingsService.sendTestEmail(parsed.data);
       return ok(null, `Test email sent to ${to}`);
     } catch (error) {
@@ -277,7 +278,7 @@ export default class SettingsController {
       const body = await request.json();
       const parsed = invoiceSettingsSchema.safeParse(body);
       if (!parsed.success)
-        return fail(400, parsed.error.issues[0]?.message ?? "Invalid request");
+        return handleApiError(ValidationError.fromZod(parsed.error));
       const data = await this.settingsService.updateInvoiceSettings(parsed.data);
       return ok(data, "Invoice settings saved");
     } catch (error) {

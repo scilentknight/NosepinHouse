@@ -1,5 +1,8 @@
 import { settingsController } from "@/modules/settings";
+import { audited } from "@/lib/audit";
 
-export async function POST(request) {
+async function handlePOST(request) {
   return settingsController.sendTestEmail(request);
 }
+
+export const POST = audited(handlePOST);

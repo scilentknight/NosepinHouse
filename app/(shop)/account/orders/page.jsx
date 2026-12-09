@@ -35,7 +35,7 @@ export default function MyOrdersPage() {
         return <p className="text-center text-gray-500">Loading your orders…</p>;
     }
     return (<div>
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900">My Orders</h1>
+      <h1 className="text-3xl font-semibold text-gray-900">My orders</h1>
 
       <div className="mt-5 flex gap-2 overflow-x-auto scrollbar-none pb-1">
         {TABS.map((t) => (<button key={t.value} onClick={() => setTab(t.value)} className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${tab === t.value ? "bg-primary-500 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
@@ -48,7 +48,7 @@ export default function MyOrdersPage() {
             <path d="M3 7h18M6 7V5a1 1 0 011-1h10a1 1 0 011 1v2m2 0-1.2 13.2a1.6 1.6 0 01-1.6 1.4H5.8a1.6 1.6 0 01-1.6-1.4L3 7z"/>
           </svg>
           <p>No orders here yet.</p>
-          <Link href="/shop" className="mt-1 inline-block">
+          <Link href="/jewellery" className="mt-1 inline-block">
             <Button>Start Shopping</Button>
           </Link>
         </div>) : (<div className="mt-6 space-y-5">

@@ -1,5 +1,6 @@
 import AppError from "@/core/errors/AppError";
 import { bannerSchema, bannerReorderSchema } from "@/schemas/admin-banner";
+import ValidationError from "@/lib/validation/ValidationError";
 
 export default class BannerService {
   constructor(bannerRepository) {
@@ -23,7 +24,7 @@ export default class BannerService {
   async createBanner(body) {
     const parsed = bannerSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -50,7 +51,7 @@ export default class BannerService {
 
     const parsed = bannerSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = parsed.data;
@@ -77,7 +78,7 @@ export default class BannerService {
   async reorderBanners(body) {
     const parsed = bannerReorderSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     return this.bannerRepository.reorder(parsed.data.items);

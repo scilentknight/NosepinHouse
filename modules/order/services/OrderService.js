@@ -1,5 +1,5 @@
 import AppError from "@/core/errors/AppError";
-import { notify } from "@/lib/notify";
+import { notify, notificationService } from "@/lib/notify";
 import { sendMailBestEffort, orderStatusUpdateEmail } from "@/lib/mail";
 import { renderInvoicePdf } from "@/lib/invoice";
 
@@ -63,20 +63,20 @@ export default class OrderService {
 
   async getAdminOrderById(id) {
     const order = await this.orderRepository.findByIdAdmin(id);
-    if (!order) throw new AppError(404, "Order not found");
+    if (!order) throw new AppError("Order not found", 404);
     return serializeAdminOrderDetail(order);
   }
 
   async updateOrderStatus(id, { status: target, trackingNumber, courierName, note }) {
     const order = await this.orderRepository.findByIdWithItems(id);
-    if (!order) throw new AppError(404, "Order not found");
+    if (!order) throw new AppError("Order not found", 404);
 
     if (!ALLOWED_TRANSITIONS[order.status].includes(target)) {
-      throw new AppError(400, `Cannot move an order from ${order.status} to ${target}`);
+      throw new AppError(`Cannot move an order from ${order.status} to ${target}`, 400);
     }
 
     if (target === "SHIPPED" && (!trackingNumber || !courierName)) {
-      throw new AppError(400, "Tracking number and courier name are required to mark as shipped");
+      throw new AppError("Tracking number and courier name are required to mark as shipped", 400);
     }
 
     const data = { status: target };
@@ -115,7 +115,7 @@ export default class OrderService {
 
   async getAdminInvoicePdf(id, isPreview) {
     const order = await this.orderRepository.findByIdWithItems(id);
-    if (!order) throw new AppError(404, "Order not found");
+    if (!order) throw new AppError("Order not found", 404);
     const buffer = await renderInvoicePdf({
       orderNumber: order.orderNumber,
       placedAt: order.placedAt.toISOString(),
@@ -143,9 +143,9 @@ export default class OrderService {
 
   async processAdminReturn(id, { action, note }) {
     const order = await this.orderRepository.findByIdWithItems(id);
-    if (!order) throw new AppError(404, "Order not found");
+    if (!order) throw new AppError("Order not found", 404);
     if (order.status !== "DELIVERED" || !order.returnRequested) {
-      throw new AppError(400, "This order has no pending return request");
+      throw new AppError("This order has no pending return request", 400);
     }
     const approved = action === "approve";
     const noteBase = approved ? "Return approved" : "Return rejected";
@@ -168,32 +168,48 @@ export default class OrderService {
 
   async cancelUserOrder(userId, id, reason) {
     const order = await this.orderRepository.findByIdForUserWithItems(id, userId);
-    if (!order) throw new AppError(404, "Order not found");
+    if (!order) throw new AppError("Order not found", 404);
     if (order.status !== "PROCESSING") {
-      throw new AppError(400, "This order can no longer be cancelled");
+      throw new AppError("This order can no longer be cancelled", 400);
     }
     const note = reason ? `Cancelled by customer: ${reason}` : "Cancelled by customer";
     await this.orderRepository.cancelOrder(id, order.paymentStatus, order.items, note);
     await notify(userId, `Your order ${order.orderNumber} has been cancelled.`);
+    await notificationService.notifyAdmins({
+      type: "ORDER_STATUS",
+      title: `Order ${order.orderNumber} cancelled`,
+      message: reason ? `Cancelled by the customer: ${reason}` : "Cancelled by the customer.",
+      link: `/admin/orders/${id}`,
+      entityType: "order",
+      entityId: id,
+      dedupeKey: `order-cancelled:${id}`,
+    });
   }
 
   async requestUserReturn(userId, id, reason) {
     const order = await this.orderRepository.findByIdForUser(id, userId);
-    if (!order) throw new AppError(404, "Order not found");
+    if (!order) throw new AppError("Order not found", 404);
     if (order.status !== "DELIVERED" || order.returnRequested) {
-      throw new AppError(400, "This order is not eligible for a return request");
+      throw new AppError("This order is not eligible for a return request", 400);
     }
     await this.orderRepository.requestReturn(id, reason);
-    const admins = await this.orderRepository.findAdminUsers();
     await Promise.all([
       notify(userId, `Your return request for order ${order.orderNumber} has been submitted.`),
-      ...admins.map((admin) => notify(admin.id, `Return requested for order ${order.orderNumber}.`)),
+      notificationService.notifyAdmins({
+        type: "RETURN_REQUEST",
+        title: `Return requested for ${order.orderNumber}`,
+        message: reason ? `Reason: ${String(reason).slice(0, 300)}` : "The customer requested a return.",
+        link: `/admin/orders/${id}`,
+        entityType: "order",
+        entityId: id,
+        dedupeKey: `return-request:${id}`,
+      }),
     ]);
   }
 
   async getUserInvoicePdf(userId, id, isPreview) {
     const order = await this.orderRepository.findByIdForUserWithItems(id, userId);
-    if (!order) throw new AppError(404, "Order not found");
+    if (!order) throw new AppError("Order not found", 404);
     const buffer = await renderInvoicePdf({
       orderNumber: order.orderNumber,
       placedAt: order.placedAt.toISOString(),

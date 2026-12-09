@@ -1,5 +1,8 @@
 import { brandController } from "@/modules/brand";
+import { audited } from "@/lib/audit";
 
-export async function DELETE(request, context) {
+async function handleDELETE(request, context) {
   return brandController.permanentDeleteBrand(request, context);
 }
+
+export const DELETE = audited(handleDELETE);

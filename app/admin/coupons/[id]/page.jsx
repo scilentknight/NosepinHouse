@@ -47,7 +47,7 @@ export default function EditCouponPage() {
     if (notFound)
         return <p className="text-sm text-gray-500">Coupon not found.</p>;
     return (<div className="mx-auto max-w-5xl">
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">Edit Coupon</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Edit coupon</h1>
       <p className="mt-1 text-sm text-gray-500">Update this coupon&apos;s details.</p>
       <div className="mt-6">{initial && <CouponForm initial={initial} onSubmit={handleSubmit} submitLabel="Save changes"/>}</div>
     </div>);

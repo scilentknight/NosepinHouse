@@ -9,7 +9,7 @@ export default function FloatingIcons() {
   return (
     <>
       {/* SALE sticky tag on bottom left */}
-      <div className="fixed bottom-0 left-0 bg-[#9d363d] text-white px-6 py-2 text-sm font-bold tracking-widest z-50 rounded-tr-md cursor-pointer hover:bg-[#852a30] transition-colors">
+      <div className="fixed bottom-0 left-0 bg-[#9d363d] text-white px-6 py-2 text-sm font-semibold tracking-widest z-50 rounded-tr-md cursor-pointer hover:bg-[#852a30] transition-colors">
         SALE
       </div>
 
@@ -19,7 +19,7 @@ export default function FloatingIcons() {
           href="https://wa.me/9779861435554"
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-green-500 text-white p-3 rounded-full shadow-lg hover:bg-green-600 transition-colors transform hover:scale-110 flex items-center justify-center w-14 h-14"
+          className="bg-green-500 text-white p-3 rounded-full shadow-lg hover:bg-green-600 transition-colors transform flex items-center justify-center w-14 h-14"
           aria-label="Chat on WhatsApp"
         >
           <MessageCircle size={28} />

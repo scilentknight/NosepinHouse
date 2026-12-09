@@ -71,7 +71,7 @@ export default function InvoiceSettingsPage() {
     if (isLoading)
         return <p className="text-sm text-gray-500">Loading...</p>;
     return (<div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900">Invoice Settings</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Invoice settings</h1>
       <p className="mt-1 text-sm text-gray-500">
         This information appears on every invoice PDF generated for customer orders.
       </p>

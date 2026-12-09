@@ -6,6 +6,7 @@ import {
   variantBulkUpdateSchema,
   variantBulkActionSchema,
 } from "@/schemas/admin-variant";
+import ValidationError from "@/lib/validation/ValidationError";
 
 function cartesian(groups) {
   return groups.reduce(
@@ -52,7 +53,7 @@ export default class ProductVariantService {
 
     const parsed = variantSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     return this.productVariantRepository.create(numId, parsed.data);
@@ -71,7 +72,7 @@ export default class ProductVariantService {
 
     const parsed = generateVariantsSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const { attributeValueGroups } = parsed.data;
@@ -128,7 +129,7 @@ export default class ProductVariantService {
     if (body.action) {
       const parsed = variantBulkActionSchema.safeParse(body);
       if (!parsed.success) {
-        throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+        throw ValidationError.fromZod(parsed.error);
       }
 
       const { ids, action } = parsed.data;
@@ -142,7 +143,7 @@ export default class ProductVariantService {
 
     const parsed = variantBulkUpdateSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const { ids, price, stockQuantity, status } = parsed.data;
@@ -168,7 +169,7 @@ export default class ProductVariantService {
 
     const parsed = variantSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     return this.productVariantRepository.update(numId, parsed.data);

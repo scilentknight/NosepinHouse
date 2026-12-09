@@ -115,11 +115,11 @@ export default function BannersPage() {
     return (<div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Home Banners</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Home banners</h1>
           <p className="mt-1 text-sm text-gray-500">Manage the hero carousel slides shown on the storefront homepage.</p>
         </div>
         <Button variant="admin" size="sm" onClick={() => setModal({ mode: "create" })}>
-          New Banner
+          New banner
         </Button>
       </div>
 
@@ -131,8 +131,8 @@ export default function BannersPage() {
           </DndContext>)}
       </div>
 
-      {modal?.mode === "create" && (<BannerFormModal key="create" title="New Banner" initial={EMPTY_BANNER} submitLabel="Create banner" onSubmit={handleCreate} onClose={() => setModal(null)}/>)}
-      {modal?.mode === "edit" && (<BannerFormModal key={modal.banner.id} title="Edit Banner" initial={toFormValues(modal.banner)} submitLabel="Save changes" onSubmit={(values) => handleUpdate(modal.banner.id, values)} onClose={() => setModal(null)}/>)}
+      {modal?.mode === "create" && (<BannerFormModal key="create" title="New banner" initial={EMPTY_BANNER} submitLabel="Create banner" onSubmit={handleCreate} onClose={() => setModal(null)}/>)}
+      {modal?.mode === "edit" && (<BannerFormModal key={modal.banner.id} title="Edit banner" initial={toFormValues(modal.banner)} submitLabel="Save changes" onSubmit={(values) => handleUpdate(modal.banner.id, values)} onClose={() => setModal(null)}/>)}
 
       <ConfirmDialog open={deleteTarget !== null} title="Delete banner?" description="This will permanently remove the slide from the homepage." confirmLabel="Delete" danger isBusy={isBusy} onConfirm={handleDelete} onCancel={() => setDeleteTarget(null)}/>
     </div>);

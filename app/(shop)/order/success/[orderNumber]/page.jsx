@@ -17,7 +17,7 @@ export default async function OrderSuccessPage({ params, }) {
           <path d="M5 13l4 4L19 7"/>
         </svg>
       </div>
-      <h1 className="mt-6 text-3xl font-bold tracking-tight text-gray-900">
+      <h1 className="mt-6 text-3xl font-semibold text-gray-900">
         Order Placed Successfully!
       </h1>
       <p className="mt-2 text-gray-500">
@@ -40,7 +40,7 @@ export default async function OrderSuccessPage({ params, }) {
             {order.items.length}
           </span>
         </div>
-        <div className="mt-2 flex justify-between border-t border-gray-100 pt-3 text-base font-bold text-gray-900">
+        <div className="mt-2 flex justify-between border-t border-gray-100 pt-3 text-base font-semibold text-gray-900">
           <span>Total</span>
           <span>{formatPrice(Number(order.total))}</span>
         </div>
@@ -48,9 +48,9 @@ export default async function OrderSuccessPage({ params, }) {
 
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <Link href="/account/orders">
-          <Button size="lg">Track in My Orders</Button>
+          <Button size="lg">Track in my orders</Button>
         </Link>
-        <Link href="/shop">
+        <Link href="/jewellery">
           <Button variant="outline" size="lg">
             Continue Shopping
           </Button>

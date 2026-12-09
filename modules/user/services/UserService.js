@@ -1,9 +1,10 @@
-import bcrypt from "bcryptjs";
+import { passwordHasher } from "@/lib/security/PasswordHasher";
+import { validateOrThrow, MESSAGES } from "@/lib/validation";
 import AppError from "@/core/errors/AppError";
 import { parsePagination } from "@/lib/admin-query";
-import { updateProfileSchema } from "@/schemas/auth";
 import { adminProfileSchema, changePasswordSchema } from "@/schemas/admin-settings";
 import { customerPutSchema, customerPatchSchema } from "@/schemas/admin-customer";
+import ValidationError from "@/lib/validation/ValidationError";
 
 function mapCustomer(customer) {
   if (!customer) return null;
@@ -26,6 +27,7 @@ export default class UserService {
       id: true,
       name: true,
       email: true,
+      phoneCountryCode: true,
       phone: true,
       image: true,
     });
@@ -34,19 +36,22 @@ export default class UserService {
   }
 
   async updateProfile(userId, body) {
-    const parsed = updateProfileSchema.safeParse(body);
-    if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
-    }
+    const data = validateOrThrow("profile", body);
+    const owner = await this.userRepository.db.user.findFirst({
+      where: { phoneCountryCode: data.phoneCountryCode, phone: data.phone, NOT: { id: Number(userId) } },
+      select: { id: true },
+    });
+    if (owner) throw ValidationError.field("phone", MESSAGES.phone.taken);
 
     return this.userRepository.update(
       userId,
       {
-        name: parsed.data.name,
-        phone: parsed.data.phone || null,
-        image: parsed.data.image,
+        name: data.name,
+        phoneCountryCode: data.phoneCountryCode,
+        phone: data.phone,
+        ...(data.image !== undefined ? { image: data.image } : {}),
       },
-      { id: true, name: true, email: true, phone: true, image: true }
+      { id: true, name: true, email: true, phoneCountryCode: true, phone: true, image: true }
     );
   }
 
@@ -64,7 +69,7 @@ export default class UserService {
   async updateAdminProfile(adminId, body) {
     const parsed = adminProfileSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const email = parsed.data.email.toLowerCase().trim();
@@ -87,18 +92,18 @@ export default class UserService {
   async changeAdminPassword(adminId, body) {
     const parsed = changePasswordSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const user = await this.userRepository.findById(adminId);
     if (!user) throw new AppError("User not found", 404);
 
-    const isValid = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
+    const isValid = await passwordHasher.verify(parsed.data.currentPassword, user.passwordHash);
     if (!isValid) {
-      throw new AppError("Current password is incorrect", 400);
+      throw ValidationError.field("currentPassword", "Current password is incorrect.");
     }
 
-    const passwordHash = await bcrypt.hash(parsed.data.newPassword, 10);
+    const passwordHash = await passwordHasher.hash(parsed.data.newPassword);
     await this.userRepository.update(adminId, { passwordHash });
   }
 
@@ -149,7 +154,7 @@ export default class UserService {
 
     const parsed = customerPutSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const email = parsed.data.email.toLowerCase().trim();
@@ -183,7 +188,7 @@ export default class UserService {
 
     const parsed = customerPatchSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError(parsed.error.issues[0]?.message ?? "Invalid request", 400);
+      throw ValidationError.fromZod(parsed.error);
     }
 
     const data = {};

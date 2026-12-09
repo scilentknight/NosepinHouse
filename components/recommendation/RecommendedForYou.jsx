@@ -1,103 +1,58 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { Sparkles } from "lucide-react";
-import { ProductCard } from "@/components/product/ProductCard";
-import { getOrCreateSessionId, trackRecommendationClick } from "./ProductViewTracker";
+import { SectionHeader } from "@/components/home/SectionHeader";
+import { TrackedProductGrid } from "./TrackedProductGrid";
+import { getOrCreateSessionId } from "./ProductViewTracker";
 
-export function RecommendedForYou({ title = "Recommended For You", subtitle = "Curated exclusively based on your style and customer favourites", limit = 8 }) {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+/**
+ * Personalised hybrid recommendations (per visitor, so fetched client-side and never cached
+ * publicly). Shows a skeleton while loading and nothing at all if there is nothing to show.
+ */
+export function RecommendedForYou({
+  title = "Recommended for you",
+  subtitle = "Picked from the pieces you've explored and what customers with similar taste love.",
+  limit = 8,
+  context = "HOME",
+}) {
+  const [products, setProducts] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-
-    async function load() {
-      setLoading(true);
-      try {
-        const sid = getOrCreateSessionId();
-        const res = await fetch(`/api/recommendations/personalized?limit=${limit}`, {
-          headers: sid ? { "x-session-id": sid } : {},
-        });
-        if (!res.ok) throw new Error("Failed to load");
-        const json = await res.json();
-        if (!cancelled && Array.isArray(json.data)) {
-          setProducts(json.data);
-        }
-      } catch {
-        if (!cancelled) setProducts([]);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    load();
+    const sid = getOrCreateSessionId();
+    fetch(`/api/recommendations/personalized?limit=${limit}&context=${context}`, {
+      headers: sid ? { "x-session-id": sid } : {},
+    })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((json) => !cancelled && setProducts(Array.isArray(json.data) ? json.data : []))
+      .catch(() => !cancelled && setProducts([]));
     return () => {
       cancelled = true;
     };
-  }, [limit]);
+  }, [limit, context]);
 
-  if (!loading && products.length === 0) {
-    return null;
-  }
+  if (products && products.length === 0) return null;
 
   return (
-    <section className="w-full bg-[#fbf6ee] py-14 sm:py-20 border-t border-[#e8ddd2]">
+    <section aria-labelledby="recommended-heading" aria-busy={products === null} className="w-full border-t border-[#e8ddd2] bg-[#fbf6ee] py-8 sm:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[#e8ddd2] pb-6">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.28em] text-[#937902]">
-              <Sparkles className="h-3.5 w-3.5 text-[#937902]" />
-              Personalized Curation
-            </div>
-            <h2 className="mt-2 font-serif text-3xl text-[#381c19] sm:text-4xl">
-              {title}
-            </h2>
-            <p className="mt-2 max-w-xl text-sm text-[#6f625d]">
-              {subtitle}
-            </p>
-          </div>
-          <Link
-            href="/jewellery"
-            className="shrink-0 text-xs font-medium uppercase tracking-[0.18em] text-[#783f35] underline-offset-4 hover:underline"
-          >
-            Explore Collection
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="animate-pulse rounded-2xl border border-[#e8ddd2] bg-white p-4">
-                <div className="aspect-square w-full rounded-xl bg-gray-200" />
-                <div className="mt-4 h-4 w-3/4 rounded bg-gray-200" />
-                <div className="mt-2 h-4 w-1/2 rounded bg-gray-200" />
+        <SectionHeader id="recommended-heading" eyebrow="For you" title={title} subtitle={subtitle} href="/jewellery" linkLabel="Explore all" />
+        {products === null ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4" aria-hidden>
+            {Array.from({ length: Math.min(limit, 8) }).map((_, i) => (
+              <div key={i} className="animate-pulse rounded-xl border border-[#e8ddd2] bg-white p-3">
+                <div className="aspect-square w-full rounded-lg bg-[#efe6da]" />
+                <div className="mt-4 h-4 w-3/4 rounded bg-[#efe6da]" />
+                <div className="mt-2 h-4 w-1/2 rounded bg-[#efe6da]" />
               </div>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((product) => (
-              <div
-                key={product.id}
-                onClick={() => trackRecommendationClick(product.id, product.strategy)}
-                className="relative flex flex-col"
-              >
-                {product.reason && (
-                  <div className="mb-1.5 truncate text-[11px] font-medium text-[#783f35]/90 bg-[#783f35]/5 rounded px-2 py-0.5" title={product.reason}>
-                    ✨ {product.reason}
-                  </div>
-                )}
-                <ProductCard
-                  product={product}
-                  className="h-full border border-[#e8ddd2] bg-white rounded-xl shadow-soft transition-all duration-300 hover:shadow-md"
-                />
-              </div>
-            ))}
-          </div>
+          <TrackedProductGrid products={products} showReasons />
         )}
       </div>
     </section>
   );
 }
+
+export default RecommendedForYou;

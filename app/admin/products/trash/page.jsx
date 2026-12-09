@@ -43,8 +43,8 @@ export default function ProductTrashPage() {
     }
     return (<div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-          Trashed Products
+        <h1 className="text-2xl font-semibold text-gray-900">
+          Trashed products
         </h1>
         <Link href="/admin/products" className="text-sm font-medium text-slate-600 hover:text-slate-800">
           Back to products

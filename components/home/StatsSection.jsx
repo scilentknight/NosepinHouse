@@ -41,7 +41,7 @@ function CountUp({ target, suffix, duration = 1600 }) {
   }, [hasStarted, target, duration]);
 
   return (
-    <span ref={ref} className="font-serif text-4xl text-[#381c19] sm:text-5xl">
+    <span ref={ref} className="font-serif text-4xl text-[#3e1017] sm:text-5xl">
       {count}
       {suffix}
     </span>
@@ -50,12 +50,12 @@ function CountUp({ target, suffix, duration = 1600 }) {
 
 export default function StatsSection() {
   return (
-    <section className="bg-[#fbf6ee] py-12 sm:py-16">
+    <section className="bg-[#fbf6ee] py-8 sm:py-10">
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-4 text-center sm:grid-cols-3 sm:gap-6">
         {statsData.map((stat) => (
           <div key={stat.label} className="flex flex-col items-center">
             <CountUp target={stat.target} suffix={stat.suffix} />
-            <span className="mt-2 max-w-[12rem] text-xs uppercase tracking-[0.16em] text-[#6f625d]">
+            <span className="mt-2 max-w-[12rem] text-xs text-[#6b5a55]">
               {stat.label}
             </span>
           </div>

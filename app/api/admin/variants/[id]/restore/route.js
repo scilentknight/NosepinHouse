@@ -1,5 +1,8 @@
 import { productVariantController } from "@/modules/product";
+import { audited } from "@/lib/audit";
 
-export async function POST(request, context) {
+async function handlePOST(request, context) {
   return productVariantController.restoreVariant(request, context);
 }
+
+export const POST = audited(handlePOST);

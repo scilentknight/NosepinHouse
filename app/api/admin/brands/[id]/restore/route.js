@@ -1,5 +1,8 @@
 import { brandController } from "@/modules/brand";
+import { audited } from "@/lib/audit";
 
-export async function POST(request, context) {
+async function handlePOST(request, context) {
   return brandController.restoreBrand(request, context);
 }
+
+export const POST = audited(handlePOST);

@@ -1,3 +1,4 @@
+import { Gem } from "lucide-react";
 import { useEffect, useState } from "react";
 import { convertWeightToNumber } from "@/lib/jewellery/unit-converter";
 import { ALLOWED_MANUAL_DISCOUNT_PERCENTAGES, DEFAULT_MANUAL_DISCOUNT_PERCENTAGE, } from "@/lib/jewellery/manual-pricing";
@@ -286,7 +287,7 @@ export function MaterialComposition({ values, setValues }) {
       <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-sm font-semibold text-gray-900">
-            Material Composition
+            Material composition
           </h2>
           <p className="mt-0.5 text-sm text-gray-500">
             Add every material used to manufacture this product. Gold and silver use live daily rates; diamonds, gems, and stones use gross price with selectable discount.
@@ -297,7 +298,7 @@ export function MaterialComposition({ values, setValues }) {
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
             <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/>
           </svg>
-          Add Material
+          Add material
         </button>
       </div>
 
@@ -372,7 +373,7 @@ export function MaterialComposition({ values, setValues }) {
 
               {/* Purity / Grade */}
               <div className="flex flex-col gap-1.5">
-                <label className={labelCls}>Purity / Grade</label>
+                <label className={labelCls}>Purity / grade</label>
                 <select value={item.purityId || ""} onChange={(e) => updateMaterial(index, { purityId: e.target.value })} disabled={!material || material.purities.length === 0} className={`${inputCls} disabled:bg-gray-50 disabled:text-gray-400`}>
                   <option value="">
                     {material?.purities.length ? "Select purity…" : "N/A"}
@@ -404,13 +405,13 @@ export function MaterialComposition({ values, setValues }) {
                   {/* Stone Type dropdown */}
                   <div className="flex flex-col gap-1.5">
                     <label className={labelCls}>
-                      Stone Type
+                      Stone type
                       <span title="Select an embedded stone (e.g. Diamond, Pearl, Ruby) to specify gross price and discount percentage." className="ml-1 cursor-help text-gray-400">
                         &#9432;
                       </span>
                     </label>
                     <select value={item.stoneMaterialId || ""} onChange={(e) => handleStoneTypeChange(index, e.target.value)} className={inputCls}>
-                      <option value="">None (No embedded stone)</option>
+                      <option value="">None (no embedded stone)</option>
                       {stoneOptions.map((m) => (<option key={m.id} value={m.id}>
                           {m.name} ({m.unit} - {m.type.replace("_", " ")})
                         </option>))}
@@ -420,7 +421,7 @@ export function MaterialComposition({ values, setValues }) {
                   {/* Stone Weight */}
                   <div className="flex flex-col gap-1.5">
                     <label className={labelCls}>
-                      Stone Weight{" "}
+                      Stone weight{" "}
                       {calcs.stoneMaterial
                         ? `(${calcs.stoneMaterial.unit})`
                         : ""}
@@ -447,12 +448,10 @@ export function MaterialComposition({ values, setValues }) {
                   </div>
 
                   {/* ── Embedded Stone Manual Pricing Section (Diamond, Gemstone, etc.) ── */}
-                  {item.stoneMaterialId && calcs.stoneMaterial && calcs.isStoneManual && (<div className="col-span-1 sm:col-span-2 lg:col-span-3 rounded-xl border border-amber-200/80 bg-gradient-to-r from-amber-50/70 via-orange-50/30 to-amber-50/40 p-4">
+                  {item.stoneMaterialId && calcs.stoneMaterial && calcs.isStoneManual && (<div className="col-span-1 sm:col-span-2 lg:col-span-3 rounded-xl border border-amber-200/80 bg-amber-50/60 p-4">
                       <div className="flex items-center gap-2 mb-3">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-200 text-xs font-bold text-amber-900">
-                          💎
-                        </span>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-amber-950">
+                        <Gem className="h-4 w-4 text-amber-800" aria-hidden />
+                        <h4 className="text-xs font-boldr text-amber-950">
                           {calcs.stoneMaterial.name} Pricing
                         </h4>
                         <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200 shadow-xs">
@@ -463,13 +462,13 @@ export function MaterialComposition({ values, setValues }) {
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         {/* Stone Gross Price */}
                         <div className="flex flex-col gap-1.5">
-                          <label className={labelCls}>Gross Price (NPR)</label>
+                          <label className={labelCls}>Gross price (NPR)</label>
                           <input type="number" min="0" step="1" value={item.stoneGrossPrice ?? ""} onChange={(e) => updateMaterial(index, { stoneGrossPrice: e.target.value })} placeholder="e.g. 50000" className={inputCls}/>
                         </div>
 
                         {/* Stone Discount Percentage */}
                         <div className="flex flex-col gap-1.5">
-                          <label className={labelCls}>Discount Percentage</label>
+                          <label className={labelCls}>Discount percentage</label>
                           <select value={item.stoneDiscountPercent ?? "40"} onChange={(e) => updateMaterial(index, { stoneDiscountPercent: e.target.value })} className={inputCls}>
                             {ALLOWED_MANUAL_DISCOUNT_PERCENTAGES.map((pct) => (<option key={pct} value={pct}>
                                 {pct}% OFF {pct === 40 ? "(Standard)" : ""}
@@ -479,10 +478,10 @@ export function MaterialComposition({ values, setValues }) {
 
                         {/* Stone Selling Price (read-only) */}
                         <div className="flex flex-col gap-1.5">
-                          <label className={labelCls}>Selling Price (NPR)</label>
+                          <label className={labelCls}>Selling price (NPR)</label>
                           <input type="text" readOnly value={calcs.stoneGross > 0
                             ? `NPR ${calcs.stoneSellingPrice.toLocaleString("en-NP")}`
-                            : "—"} placeholder="Calculated after discount" className={`${readOnlyCls} font-bold text-emerald-800 bg-emerald-50/60 border-emerald-200`}/>
+                            : "—"} placeholder="Calculated after discount" className={`${readOnlyCls} font-semibold text-emerald-800 bg-emerald-50/60 border-emerald-200`}/>
                           {calcs.stoneGross > 0 && (<p className="text-[11px] text-emerald-700">
                               Discount: NPR{" "}
                               {(calcs.stoneGross - calcs.stoneSellingPrice).toLocaleString("en-NP")}{" "}
@@ -495,7 +494,7 @@ export function MaterialComposition({ values, setValues }) {
                   {/* Net Metal Weight (auto) */}
                   <div className="flex flex-col gap-1.5">
                     <label className={labelCls}>
-                      Net Metal Weight (auto {item.unit})
+                      Net metal weight (auto {item.unit})
                     </label>
                     <input type="text" readOnly value={item.netWeight ?? ""} placeholder="0.0000" className={readOnlyCls}/>
                   </div>
@@ -521,13 +520,13 @@ export function MaterialComposition({ values, setValues }) {
 
                   {/* Gross Price */}
                   <div className="flex flex-col gap-1.5">
-                    <label className={labelCls}>Gross Price (NPR)</label>
+                    <label className={labelCls}>Gross price (NPR)</label>
                     <input type="number" min="0" step="1" value={item.manualGrossPrice ?? ""} onChange={(e) => updateMaterial(index, { manualGrossPrice: e.target.value })} placeholder="e.g. 75000" className={inputCls}/>
                   </div>
 
                   {/* Discount Percentage Dropdown */}
                   <div className="flex flex-col gap-1.5">
-                    <label className={labelCls}>Discount Percentage</label>
+                    <label className={labelCls}>Discount percentage</label>
                     <select value={item.manualDiscountPercent ?? "40"} onChange={(e) => updateMaterial(index, { manualDiscountPercent: e.target.value })} className={inputCls}>
                       {ALLOWED_MANUAL_DISCOUNT_PERCENTAGES.map((pct) => (<option key={pct} value={pct}>
                           {pct}% OFF {pct === 40 ? "(Standard)" : ""}
@@ -537,10 +536,10 @@ export function MaterialComposition({ values, setValues }) {
 
                   {/* Selling Price (read-only) */}
                   <div className="flex flex-col gap-1.5">
-                    <label className={labelCls}>Selling Price (NPR)</label>
+                    <label className={labelCls}>Selling price (NPR)</label>
                     <input type="text" readOnly value={calcs.manualGross > 0
                         ? `NPR ${calcs.manualSellingPrice.toLocaleString("en-NP")}`
-                        : "—"} placeholder="Calculated after discount" className={`${readOnlyCls} font-bold text-emerald-800 bg-emerald-50/60 border-emerald-200`}/>
+                        : "—"} placeholder="Calculated after discount" className={`${readOnlyCls} font-semibold text-emerald-800 bg-emerald-50/60 border-emerald-200`}/>
                     {calcs.manualGross > 0 && (<p className="text-[11px] text-emerald-700">
                         Discount: NPR{" "}
                         {(calcs.manualGross - calcs.manualSellingPrice).toLocaleString("en-NP")}{" "}
@@ -602,7 +601,7 @@ export function MaterialComposition({ values, setValues }) {
                   </div>)}
 
                 <span className="text-sm text-gray-600">
-                  Line Total:{" "}
+                  Line total:{" "}
                   {calcs.totalCost !== null ? (<strong className="text-gray-900">
                       NPR{" "}
                       {calcs.totalCost.toLocaleString("en-NP", {
@@ -624,9 +623,9 @@ export function MaterialComposition({ values, setValues }) {
 
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-gray-600">
-              Total Material Cost:
+              Total material cost:
             </span>
-            <span className="text-base font-bold text-gray-900">
+            <span className="text-base font-semibold text-gray-900">
               NPR{" "}
               {totalCost.toLocaleString("en-NP", {
                 minimumFractionDigits: 2,

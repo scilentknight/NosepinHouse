@@ -7,7 +7,7 @@ export default function OrderFailedPage() {
           <path d="M6 6l12 12M18 6L6 18"/>
         </svg>
       </div>
-      <h1 className="mt-6 text-3xl font-bold tracking-tight text-gray-900">Payment Failed</h1>
+      <h1 className="mt-6 text-3xl font-semibold text-gray-900">Payment Failed</h1>
       <p className="mt-2 text-gray-500">
         We couldn&apos;t process your payment. Your cart items are still saved — you can try again
         or choose a different payment method.

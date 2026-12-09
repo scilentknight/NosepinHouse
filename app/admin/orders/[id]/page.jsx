@@ -35,15 +35,15 @@ export default function AdminOrderDetailPage() {
       </Link>
 
       <div className="mt-3 flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <h1 className="break-all text-2xl font-bold text-gray-900">
+        <h1 className="break-all text-2xl font-semibold text-gray-900">
           {order.orderNumber}
         </h1>
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <a href={`/api/admin/orders/${order.id}/invoice?mode=preview`} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 sm:w-auto">
-            Preview Invoice
+            Preview invoice
           </a>
           <a href={`/api/admin/orders/${order.id}/invoice`} className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 sm:w-auto">
-            Download Invoice
+            Download invoice
           </a>
           <StatusBadge status={order.status}/>
         </div>
@@ -55,12 +55,12 @@ export default function AdminOrderDetailPage() {
       <div className="mt-6 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <h2 className="text-xs font-semibold text-slate-500">
               Items
             </h2>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[420px] text-left text-sm">
-                <thead className="text-xs uppercase text-gray-500">
+                <thead className="text-xs text-gray-500">
                   <tr>
                     <th className="py-2">Product</th>
                     <th className="py-2">Qty</th>
@@ -103,7 +103,7 @@ export default function AdminOrderDetailPage() {
                   <span>{order.taxLabel ?? "Tax"}</span>
                   <span>{formatPrice(order.tax)}</span>
                 </div>)}
-              <div className="flex justify-between text-base font-bold text-gray-900">
+              <div className="flex justify-between text-base font-semibold text-gray-900">
                 <span>Total</span>
                 <span>{formatPrice(order.total)}</span>
               </div>
@@ -111,8 +111,8 @@ export default function AdminOrderDetailPage() {
           </section>
 
           <section className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white p-4 shadow-soft sm:p-5">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Manage Status
+            <h2 className="text-xs font-semibold text-slate-500">
+              Manage status
             </h2>
             <div className="mt-3 min-w-0">
               <OrderStatusActions orderId={order.id} status={order.status} returnRequested={order.returnRequested} onUpdated={load}/>
@@ -123,8 +123,8 @@ export default function AdminOrderDetailPage() {
           </section>
 
           <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Order Timeline
+            <h2 className="text-xs font-semibold text-slate-500">
+              Order timeline
             </h2>
             <div className="mt-3">
               <OrderStatusTimeline history={order.history}/>
@@ -134,7 +134,7 @@ export default function AdminOrderDetailPage() {
 
         <div className="space-y-6">
           <section className="rounded-xl border border-gray-200 bg-white p-5 text-sm shadow-soft">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <h2 className="text-xs font-semibold text-slate-500">
               Customer
             </h2>
             <p className="mt-2 text-gray-800">{order.user.name}</p>
@@ -143,8 +143,8 @@ export default function AdminOrderDetailPage() {
           </section>
 
           <section className="rounded-xl border border-gray-200 bg-white p-5 text-sm shadow-soft">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Shipping Address
+            <h2 className="text-xs font-semibold text-slate-500">
+              Shipping address
             </h2>
             <p className="mt-2 text-gray-800">{order.fullName}</p>
             <p className="text-gray-600">
@@ -161,7 +161,7 @@ export default function AdminOrderDetailPage() {
           </section>
 
           <section className="rounded-xl border border-gray-200 bg-white p-5 text-sm shadow-soft">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <h2 className="text-xs font-semibold text-slate-500">
               Payment
             </h2>
             <div className="mt-2 flex justify-between">

@@ -43,7 +43,7 @@ export function BrandForm({ initial, onSubmit, submitLabel }) {
     return (<form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="flex flex-col gap-6 lg:col-span-2">
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">General</h2>
+          <h2 className="text-xs font-semibold text-slate-500">General</h2>
           <div className="mt-4 flex flex-col gap-4">
             <Input label="Name" value={values.name} onChange={(e) => set("name", e.target.value)} required/>
             <SlugField value={values.slug} onChange={(slug) => set("slug", slug)} sourceValue={values.name} prefix="/brands/"/>
@@ -53,7 +53,7 @@ export function BrandForm({ initial, onSubmit, submitLabel }) {
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">SEO</h2>
+          <h2 className="text-xs font-semibold text-slate-500">SEO</h2>
           <div className="mt-4 flex flex-col gap-4">
             <Input label="Meta title" value={values.metaTitle} onChange={(e) => set("metaTitle", e.target.value)}/>
             <div className="flex flex-col gap-1.5">
@@ -67,7 +67,7 @@ export function BrandForm({ initial, onSubmit, submitLabel }) {
 
       <div className="flex flex-col gap-6">
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Media</h2>
+          <h2 className="text-xs font-semibold text-slate-500">Media</h2>
           <div className="mt-4 flex flex-col gap-4">
             <ImageUpload label="Logo" value={values.logo} onChange={(url) => set("logo", url)} folder="brands"/>
             <ImageUpload label="Banner" value={values.banner} onChange={(url) => set("banner", url)} folder="brands"/>
@@ -75,7 +75,7 @@ export function BrandForm({ initial, onSubmit, submitLabel }) {
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-soft">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Settings</h2>
+          <h2 className="text-xs font-semibold text-slate-500">Settings</h2>
           <div className="mt-4 flex flex-col gap-4">
             <Input label="Sort order" type="number" value={values.sortOrder} onChange={(e) => set("sortOrder", Number(e.target.value))}/>
             <label className="flex items-center gap-2 text-sm text-gray-700">
